@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Accessibility check reminder on component save",
+      "trigger": "PostFileSave",
+      "matcher": "src/components/.*\\.(ts|tsx)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A component file was just created or modified. Before finishing, verify: (1) all interactive elements have visible focus indicators meeting WCAG AA contrast (min 4.5:1); (2) the correct ARIA roles and labels are present (role=grid/gridcell for the vial grid, role=dialog/aria-modal for drawers, aria-pressed for toggles, aria-live for trade notifications); (3) animations respect prefers-reduced-motion; (4) the component is fully operable without a pointer device. Raise any issues found."
+      }
+    }
+  ]
+}

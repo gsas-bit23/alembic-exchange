@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lint and type-check on save",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(ts|tsx)$",
+      "action": {
+        "type": "command",
+        "command": "npx eslint --no-warn-ignored \"$FILE_PATH\" && npx tsc --noEmit 2>&1 | head -50"
+      }
+    }
+  ]
+}

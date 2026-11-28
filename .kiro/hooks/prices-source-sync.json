@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Remind to sync price source notes",
+      "trigger": "PostFileSave",
+      "matcher": "prices\\.json$",
+      "action": {
+        "type": "agent",
+        "prompt": "The file src/data/prices.json was just modified. Check that .kiro/steering/prices-sources.md is still accurate: every price entry in prices.json has a matching source and asOf date, and the As-Of Dates table in prices-sources.md reflects the latest asOf values. Update prices-sources.md if it is stale."
+      }
+    }
+  ]
+}
