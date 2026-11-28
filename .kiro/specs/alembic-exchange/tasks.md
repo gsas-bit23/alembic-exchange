@@ -6,63 +6,63 @@ Build the Alembic Exchange haunted paper-trading app as a fully client-side Next
 
 ## Tasks
 
-- [ ] 1. Scaffold Next.js project with TypeScript, Tailwind, and test tooling
+- [x] 1. Scaffold Next.js project with TypeScript, Tailwind, and test tooling
   - Initialize a Next.js 15+ App Router project with `output: 'export'` static export, TypeScript strict mode, Tailwind CSS v4, ESLint
   - Install and configure Vitest (jsdom environment, `include: ['src/**/*.test.{ts,tsx}']`) and fast-check
   - Create `vitest.config.ts` per design Testing Strategy; add `test` script using `vitest --run`
   - Create `vercel.json` pinning build command and output directory
   - _Requirements: 10.2, 10.3, 10.6_
 
-- [ ] 2. Create seed data files
-  - [ ] 2.1 Create `src/data/elements.json` with all 118 elements
+- [x] 2. Create seed data files
+  - [x] 2.1 Create `src/data/elements.json` with all 118 elements
     - Fields per `ElementInfo`: number, symbol, name, group, period, uses (≤80 words), tradable, corkReason (for non-tradables, e.g. "no commercial market", "radioactive — sealed for safety"), vialColor
     - _Requirements: 1.1, 1.3, 1.4, 1.7_
-  - [ ] 2.2 Create `src/data/prices.json` with 25–40 PriceRecords
+  - [x] 2.2 Create `src/data/prices.json` with 25–40 PriceRecords
     - Each: symbol, name, priceUsdPerKg (USGS MCS 2026 / World Bank Pink Sheet reference values), source, asOf, vialColor, kind (element|mineral)
     - Mark matching elements `tradable: true` in elements.json
     - _Requirements: 2.1, 1.7_
-  - [ ] 2.3 Create `.kiro/steering/prices-sources.md`
+  - [x] 2.3 Create `.kiro/steering/prices-sources.md`
     - Document USGS/World Bank source URLs, as-of dates per commodity, update instructions
     - _Requirements: 8.5_
   - [ ]* 2.4 Write data smoke tests
     - prices.json has 25–40 entries with required fields; elements.json has exactly 118 entries
     - _Requirements: 1.7, 2.1_
 
-- [ ] 3. Implement core types and pure logic modules
-  - [ ] 3.1 Create `src/lib/types.ts`
+- [x] 3. Implement core types and pure logic modules
+  - [x] 3.1 Create `src/lib/types.ts`
     - `PriceRecord`, `ElementInfo`, `PortfolioItem`, `TradeRecord`, `AccountState`, `LedgerError` per design
     - _Requirements: design Components and Interfaces_
-  - [ ] 3.2 Implement `src/lib/spiritTick.ts`
+  - [x] 3.2 Implement `src/lib/spiritTick.ts`
     - mulberry32 `createSpiritRng(seed)`, `nextMultiplier(m, rng)` (±5% step), `clampMultiplier` to [0.5, 2.0], `livePrice(p, m) = p × m`
     - Seed from `crypto.getRandomValues`, fallback `Date.now()`
     - _Requirements: 2.3, 2.4, 2.8_
-  - [ ] 3.3 Implement `src/lib/ledger.ts`
+  - [x] 3.3 Implement `src/lib/ledger.ts`
     - `executeBuy` / `executeSell` (fee 0.005, weighted average cost, realised P&L, holding removal at 0), `validateBuy` / `validateSell` returning `InsufficientCrowns` / `InsufficientHoldings`, `portfolioValue`, `unrealisedPnl`, `defaultAccount` (purse 10,000)
     - _Requirements: 3.1, 3.3, 3.4, 3.5, 3.6, 3.7, 4.1, 4.2_
-  - [ ] 3.4 Implement `src/lib/storage.ts`
+  - [x] 3.4 Implement `src/lib/storage.ts`
     - `saveAccount` / `loadAccount` / `resetAccount` under single key `alembic-exchange:v1:account`; try/catch with `StorageError`; default 10,000 purse on first visit
     - _Requirements: 3.1, 3.8, 3.9, 4.7_
-  - [ ] 3.5 Implement `src/lib/format.ts` and `src/lib/tradeHistory.ts`
+  - [x] 3.5 Implement `src/lib/format.ts` and `src/lib/tradeHistory.ts`
     - `formatPurse` → "◈ X,XXX.XX"; `formatLivePrice` → "◈ X.XX / kg"; `sortDescByTimestamp`, `filterBySymbol` (case-insensitive)
     - _Requirements: 1.5, 3.2, 4.4, 4.5_
-  - [ ] 3.6 Write property tests for spiritTick
+  - [x] 3.6 Write property tests for spiritTick
     - **Property 1: Spirit tick clamp bounds — Validates: Requirements 2.4**
     - **Property 2: Live price determinism — Validates: Requirements 2.8**
     - Fixed-seed PRNG; fast-check varies seeds; ≥100 runs
-  - [ ] 3.7 Write property tests for ledger
+  - [x] 3.7 Write property tests for ledger
     - **Property 3: Transaction fee formula — Validates: Requirements 3.5**
     - **Property 4: Weighted average cost correctness — Validates: Requirements 3.3**
     - **Property 5: Ledger conservation on buy and sell — Validates: Requirements 3.3, 3.4**
     - **Property 6: Insufficient balance rejection — Validates: Requirements 3.6, 3.7**
     - **Property 8: Per-item unrealised P&L formula — Validates: Requirements 4.2**
     - **Property 9: Portfolio P&L additivity — Validates: Requirements 4.3**
-  - [ ] 3.8 Write property tests for storage, format, tradeHistory
+  - [x] 3.8 Write property tests for storage, format, tradeHistory
     - **Property 7: Account persistence round-trip — Validates: Requirements 3.8**
     - **Property 12: Price display format round-trip — Validates: Requirements 1.5, 3.2**
     - **Property 10: Trade history reverse-chronological order — Validates: Requirements 4.4**
     - **Property 11: Trade history filter soundness — Validates: Requirements 4.5**
 
-- [ ] 4. Checkpoint - Pure logic green
+- [x] 4. Checkpoint - Pure logic green
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 5. Implement state providers

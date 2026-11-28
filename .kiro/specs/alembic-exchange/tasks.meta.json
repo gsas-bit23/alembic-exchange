@@ -1,0 +1,167 @@
+{
+  "pbtResults": {
+    "3.6 Write property tests for spiritTick": {
+      "status": "passed",
+      "lastRunTimestamp": 1795829978818
+    },
+    "3.7 Write property tests for ledger": {
+      "status": "passed",
+      "lastRunTimestamp": 1795830016913
+    },
+    "3.8 Write property tests for storage, format, tradeHistory": {
+      "status": "passed",
+      "lastRunTimestamp": 1795830211218
+    }
+  },
+  "executionHistory": {
+    "1. Scaffold Next.js project with TypeScript, Tailwind, and test tooling": [
+      {
+        "executionId": "39e0992a-a706-480d-90bc-2936807eebb2",
+        "chatSessionId": "sess_93c9b25f-8832-441e-b480-e446c4eb4613",
+        "timestamp": 1795828100000
+      },
+      {
+        "executionId": "39e0992a-a706-480d-90bc-2936807eebb2",
+        "chatSessionId": "sess_93c9b25f-8832-441e-b480-e446c4eb4613",
+        "timestamp": 1795828637502
+      }
+    ],
+    "2. Create seed data files": [
+      {
+        "executionId": "1e86a22d-8245-42ae-a657-baeebf9c60f5",
+        "chatSessionId": "sess_cdccdd3b-3ffe-41fe-b4b1-165922b9a028",
+        "timestamp": 1795828669537
+      },
+      {
+        "executionId": "1e86a22d-8245-42ae-a657-baeebf9c60f5",
+        "chatSessionId": "sess_cdccdd3b-3ffe-41fe-b4b1-165922b9a028",
+        "timestamp": 1795829236999
+      }
+    ],
+    "3. Implement core types and pure logic modules": [
+      {
+        "executionId": "c3e97e35-f4c2-4da1-bd63-88a00bd560a5",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795829275413
+      },
+      {
+        "executionId": "5662c32d-6089-4bb2-818c-77ed8e251c8f",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795829612102
+      },
+      {
+        "executionId": "5662c32d-6089-4bb2-818c-77ed8e251c8f",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795830218364
+      }
+    ],
+    "3.1 Create `src/lib/types.ts`": [
+      {
+        "executionId": "c3e97e35-f4c2-4da1-bd63-88a00bd560a5",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795829281720
+      },
+      {
+        "executionId": "c3e97e35-f4c2-4da1-bd63-88a00bd560a5",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795829470222
+      }
+    ],
+    "3.2 Implement `src/lib/spiritTick.ts`": [
+      {
+        "executionId": "5662c32d-6089-4bb2-818c-77ed8e251c8f",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795829612151
+      },
+      {
+        "executionId": "5662c32d-6089-4bb2-818c-77ed8e251c8f",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795829689419
+      }
+    ],
+    "3.3 Implement `src/lib/ledger.ts`": [
+      {
+        "executionId": "5662c32d-6089-4bb2-818c-77ed8e251c8f",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795829614271
+      },
+      {
+        "executionId": "5662c32d-6089-4bb2-818c-77ed8e251c8f",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795829689633
+      }
+    ],
+    "3.4 Implement `src/lib/storage.ts`": [
+      {
+        "executionId": "5662c32d-6089-4bb2-818c-77ed8e251c8f",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795829692844
+      },
+      {
+        "executionId": "5662c32d-6089-4bb2-818c-77ed8e251c8f",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795829861574
+      }
+    ],
+    "3.5 Implement `src/lib/format.ts` and `src/lib/tradeHistory.ts`": [
+      {
+        "executionId": "5662c32d-6089-4bb2-818c-77ed8e251c8f",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795829692914
+      },
+      {
+        "executionId": "5662c32d-6089-4bb2-818c-77ed8e251c8f",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795829861891
+      }
+    ],
+    "3.6 Write property tests for spiritTick": [
+      {
+        "executionId": "5662c32d-6089-4bb2-818c-77ed8e251c8f",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795829864423
+      },
+      {
+        "executionId": "5662c32d-6089-4bb2-818c-77ed8e251c8f",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795830025676
+      }
+    ],
+    "3.7 Write property tests for ledger": [
+      {
+        "executionId": "5662c32d-6089-4bb2-818c-77ed8e251c8f",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795829864689
+      },
+      {
+        "executionId": "5662c32d-6089-4bb2-818c-77ed8e251c8f",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795830025991
+      }
+    ],
+    "3.8 Write property tests for storage, format, tradeHistory": [
+      {
+        "executionId": "5662c32d-6089-4bb2-818c-77ed8e251c8f",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795830028157
+      },
+      {
+        "executionId": "5662c32d-6089-4bb2-818c-77ed8e251c8f",
+        "chatSessionId": "sess_80b4b5b4-0d29-4b55-897f-0787b5966f10",
+        "timestamp": 1795830218305
+      }
+    ],
+    "4. Checkpoint - Pure logic green": [
+      {
+        "executionId": "062e658d-3023-4269-954e-4ed0ea67bd6f",
+        "chatSessionId": "sess_c779a3ef-edc2-4c26-8b61-20f97b61397d",
+        "timestamp": 1795830261677
+      },
+      {
+        "executionId": "062e658d-3023-4269-954e-4ed0ea67bd6f",
+        "chatSessionId": "sess_c779a3ef-edc2-4c26-8b61-20f97b61397d",
+        "timestamp": 1795830372173
+      }
+    ]
+  }
+}

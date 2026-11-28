@@ -1,0 +1,353 @@
+[
+  {
+    "symbol": "Li",
+    "name": "Lithium (carbonate)",
+    "priceUsdPerKg": 9.8,
+    "source": "World Bank Pink Sheet",
+    "asOf": "2026-01-06",
+    "vialColor": "#c86a8a",
+    "kind": "element"
+  },
+  {
+    "symbol": "Mg",
+    "name": "Magnesium (metal)",
+    "priceUsdPerKg": 2.4,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#cfe3a0",
+    "kind": "element"
+  },
+  {
+    "symbol": "Al",
+    "name": "Aluminum",
+    "priceUsdPerKg": 2.65,
+    "source": "World Bank Pink Sheet",
+    "asOf": "2026-01-06",
+    "vialColor": "#b0b8c4",
+    "kind": "element"
+  },
+  {
+    "symbol": "Si",
+    "name": "Quartz (high-purity silica)",
+    "priceUsdPerKg": 150.0,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#e8f4ff",
+    "kind": "mineral"
+  },
+  {
+    "symbol": "S",
+    "name": "Sulfur",
+    "priceUsdPerKg": 0.09,
+    "source": "World Bank Pink Sheet",
+    "asOf": "2026-01-06",
+    "vialColor": "#e8d44a",
+    "kind": "element"
+  },
+  {
+    "symbol": "K",
+    "name": "Potash (KCl)",
+    "priceUsdPerKg": 0.31,
+    "source": "World Bank Pink Sheet",
+    "asOf": "2026-01-06",
+    "vialColor": "#e8b8c8",
+    "kind": "mineral"
+  },
+  {
+    "symbol": "Ti",
+    "name": "Titanium (sponge)",
+    "priceUsdPerKg": 12.5,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#b0a49c",
+    "kind": "element"
+  },
+  {
+    "symbol": "V",
+    "name": "Vanadium (V₂O₅ flake)",
+    "priceUsdPerKg": 13.2,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#d47a5a",
+    "kind": "element"
+  },
+  {
+    "symbol": "Cr",
+    "name": "Chromium (chromite ore)",
+    "priceUsdPerKg": 0.15,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#c4ced4",
+    "kind": "element"
+  },
+  {
+    "symbol": "Mn",
+    "name": "Manganese (ore, 44% Mn)",
+    "priceUsdPerKg": 0.16,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#c48c78",
+    "kind": "element"
+  },
+  {
+    "symbol": "Fe",
+    "name": "Iron (ore, 62% Fe)",
+    "priceUsdPerKg": 0.11,
+    "source": "World Bank Pink Sheet",
+    "asOf": "2026-01-06",
+    "vialColor": "#8a5a3a",
+    "kind": "element"
+  },
+  {
+    "symbol": "Co",
+    "name": "Cobalt",
+    "priceUsdPerKg": 33.0,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#4a78c8",
+    "kind": "element"
+  },
+  {
+    "symbol": "Ni",
+    "name": "Nickel",
+    "priceUsdPerKg": 16.4,
+    "source": "World Bank Pink Sheet",
+    "asOf": "2026-01-06",
+    "vialColor": "#c3c9d2",
+    "kind": "element"
+  },
+  {
+    "symbol": "Cu",
+    "name": "Copper",
+    "priceUsdPerKg": 9.2,
+    "source": "World Bank Pink Sheet",
+    "asOf": "2026-01-06",
+    "vialColor": "#c96f3a",
+    "kind": "element"
+  },
+  {
+    "symbol": "Zn",
+    "name": "Zinc",
+    "priceUsdPerKg": 2.8,
+    "source": "World Bank Pink Sheet",
+    "asOf": "2026-01-06",
+    "vialColor": "#9fb3c8",
+    "kind": "element"
+  },
+  {
+    "symbol": "Ga",
+    "name": "Gallium",
+    "priceUsdPerKg": 330.0,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#b8c4d4",
+    "kind": "element"
+  },
+  {
+    "symbol": "Ge",
+    "name": "Germanium",
+    "priceUsdPerKg": 2250.0,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#a89c6a",
+    "kind": "element"
+  },
+  {
+    "symbol": "Y",
+    "name": "Yttrium (oxide)",
+    "priceUsdPerKg": 9.2,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#8ac4b0",
+    "kind": "element"
+  },
+  {
+    "symbol": "Zr",
+    "name": "Zirconium (sponge)",
+    "priceUsdPerKg": 14.0,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#d4e8f0",
+    "kind": "element"
+  },
+  {
+    "symbol": "Nb",
+    "name": "Niobium (ferroniobium)",
+    "priceUsdPerKg": 42.0,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#9caab4",
+    "kind": "element"
+  },
+  {
+    "symbol": "Mo",
+    "name": "Molybdenum",
+    "priceUsdPerKg": 22.0,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#9aa8b8",
+    "kind": "element"
+  },
+  {
+    "symbol": "Ru",
+    "name": "Ruthenium",
+    "priceUsdPerKg": 520.0,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#b8a8b8",
+    "kind": "element"
+  },
+  {
+    "symbol": "Rh",
+    "name": "Rhodium",
+    "priceUsdPerKg": 148000.0,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#e8d0d8",
+    "kind": "element"
+  },
+  {
+    "symbol": "Pd",
+    "name": "Palladium",
+    "priceUsdPerKg": 31800.0,
+    "source": "World Bank Pink Sheet",
+    "asOf": "2026-01-06",
+    "vialColor": "#d9c4b0",
+    "kind": "element"
+  },
+  {
+    "symbol": "Ag",
+    "name": "Silver",
+    "priceUsdPerKg": 1050.0,
+    "source": "World Bank Pink Sheet",
+    "asOf": "2026-01-06",
+    "vialColor": "#ccd2da",
+    "kind": "element"
+  },
+  {
+    "symbol": "In",
+    "name": "Indium",
+    "priceUsdPerKg": 310.0,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#8a9bd4",
+    "kind": "element"
+  },
+  {
+    "symbol": "Sn",
+    "name": "Tin",
+    "priceUsdPerKg": 29.5,
+    "source": "World Bank Pink Sheet",
+    "asOf": "2026-01-06",
+    "vialColor": "#d9dee6",
+    "kind": "element"
+  },
+  {
+    "symbol": "Sb",
+    "name": "Antimony",
+    "priceUsdPerKg": 55.0,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#9ba8a4",
+    "kind": "element"
+  },
+  {
+    "symbol": "Ba",
+    "name": "Barite",
+    "priceUsdPerKg": 0.18,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#f0e8d0",
+    "kind": "mineral"
+  },
+  {
+    "symbol": "Nd",
+    "name": "Neodymium (oxide)",
+    "priceUsdPerKg": 62.0,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#9ab8e8",
+    "kind": "element"
+  },
+  {
+    "symbol": "Ta",
+    "name": "Tantalum (oxide)",
+    "priceUsdPerKg": 310.0,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#6a8a94",
+    "kind": "element"
+  },
+  {
+    "symbol": "W",
+    "name": "Tungsten (APT)",
+    "priceUsdPerKg": 34.0,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#b89a6e",
+    "kind": "element"
+  },
+  {
+    "symbol": "Re",
+    "name": "Rhenium (pellet)",
+    "priceUsdPerKg": 1450.0,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#8ca0b8",
+    "kind": "element"
+  },
+  {
+    "symbol": "Ir",
+    "name": "Iridium",
+    "priceUsdPerKg": 152000.0,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#d4d8c8",
+    "kind": "element"
+  },
+  {
+    "symbol": "Pt",
+    "name": "Platinum",
+    "priceUsdPerKg": 35200.0,
+    "source": "World Bank Pink Sheet",
+    "asOf": "2026-01-06",
+    "vialColor": "#e8e2d5",
+    "kind": "element"
+  },
+  {
+    "symbol": "Au",
+    "name": "Gold",
+    "priceUsdPerKg": 85500.0,
+    "source": "World Bank Pink Sheet",
+    "asOf": "2026-01-06",
+    "vialColor": "#f5c542",
+    "kind": "element"
+  },
+  {
+    "symbol": "Pb",
+    "name": "Lead",
+    "priceUsdPerKg": 2.05,
+    "source": "World Bank Pink Sheet",
+    "asOf": "2026-01-06",
+    "vialColor": "#6e7a8a",
+    "kind": "element"
+  },
+  {
+    "symbol": "Bi",
+    "name": "Bismuth",
+    "priceUsdPerKg": 6.2,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#c88ad4",
+    "kind": "element"
+  },
+  {
+    "symbol": "U",
+    "name": "Uranium (U₃O₈)",
+    "priceUsdPerKg": 145.0,
+    "source": "USGS Mineral Commodity Summaries 2026",
+    "asOf": "2026-01-30",
+    "vialColor": "#7dd64a",
+    "kind": "element"
+  }
+]
