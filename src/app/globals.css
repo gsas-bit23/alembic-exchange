@@ -71,6 +71,7 @@
   --animate-bubble: bubble 3.2s ease-in infinite;
   --animate-liquid: liquid 4s ease-in-out infinite;
   --animate-flicker: flicker 4.2s ease-in-out infinite;
+  --animate-tile-in: tile-in 0.9s ease-out both;
   --animate-fog: fog 38s ease-in-out infinite alternate;
   --animate-drift: drift 22s ease-in-out infinite;
   --animate-float: float 6s ease-in-out infinite;
@@ -108,26 +109,52 @@
     }
   }
 
-  /* Spectral flicker on lit vials: irregular glow steps. Shadow only, so the
-     vial's text never dims below its checked contrast. */
+  /* Spectral flicker on lit vials: irregular glow steps. Runs on the vial's
+     ::after glow layer (static bright box-shadow) and animates opacity only,
+     so it stays on the compositor and the vial's text never dims. */
   @keyframes flicker {
     0% {
-      box-shadow: var(--shadow-glow);
+      opacity: 0.7;
     }
     18% {
-      box-shadow: var(--shadow-glow-dim);
+      opacity: 0.3;
     }
     37% {
-      box-shadow: var(--shadow-glow-bright);
+      opacity: 1;
     }
     61% {
-      box-shadow: var(--shadow-glow-dim);
+      opacity: 0.3;
     }
     83% {
-      box-shadow: var(--shadow-glow);
+      opacity: 0.7;
     }
     100% {
-      box-shadow: var(--shadow-glow);
+      opacity: 0.7;
+    }
+  }
+
+  /* Periodic-table tiles flickering on as they scroll into view. */
+  @keyframes tile-in {
+    0% {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    20% {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+    35% {
+      opacity: 0.25;
+    }
+    55% {
+      opacity: 1;
+    }
+    70% {
+      opacity: 0.6;
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
     }
   }
 
@@ -192,16 +219,15 @@
     }
   }
 
-  /* Alchemical runes breathing with a ghostly glow (decorative, aria-hidden). */
+  /* Alchemical runes breathing (decorative, aria-hidden). The glow is a static
+     drop-shadow on the rune; only opacity animates. */
   @keyframes rune {
     0%,
     100% {
       opacity: 0.25;
-      filter: drop-shadow(0 0 0 transparent);
     }
     50% {
-      opacity: 0.7;
-      filter: drop-shadow(0 0 8px rgb(192 132 252 / 0.9));
+      opacity: 0.75;
     }
   }
 
@@ -228,10 +254,29 @@
   }
 }
 
+/* Lit-vial glow: a ::after layer with a static bright shadow whose opacity
+   flickers (compositor-only). The element must not clip overflow. */
+@utility vial-glow {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow: var(--shadow-glow-bright);
+    opacity: 0.7;
+    pointer-events: none;
+    animation: var(--animate-flicker);
+  }
+}
+
 /* Static glow equivalent, usable as `glow-static` or `motion-reduce:glow-static`. */
 @utility glow-static {
   animation: none;
-  box-shadow: var(--shadow-glow);
+  &::after {
+    animation: none;
+    opacity: 0.7;
+  }
 }
 
 /* Ghostly cyan → potion violet gradient text. Both stops are AA text tokens. */
@@ -260,13 +305,36 @@
   }
 }
 
-/* Translucent violet-tinted glass panel with a hairline border and depth. */
+/* Translucent violet-tinted glass panel with a hairline border and depth.
+   No backdrop-filter by default: most cards sit over the smooth page
+   gradient, where a blur is invisible but costs a render pass per frame.
+   Add `glass-blur` only where a card overlaps animated scenery. */
 @utility card-glass {
   background-color: rgb(12 13 38 / 0.74);
   border: 1px solid var(--color-line);
   box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+}
+
+/* Capped backdrop blur (8px) for glass over moving backgrounds. Dropped on
+   low-power devices (html[data-lowpower], set by PerfHints). */
+@utility glass-blur {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* Below-the-fold landing section: the browser skips its layout, paint and
+   animations until it nears the viewport (R6). Paint containment clips to
+   the section box, so keep glows within its padding. */
+@utility lazy-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+/* Soft glowing orb: a pre-softened radial gradient instead of filter: blur(),
+   so drifting it is a pure compositor transform. Colour via --orb. */
+@utility orb {
+  border-radius: 9999px;
+  background: radial-gradient(circle closest-side, var(--orb) 0%, transparent 100%);
 }
 
 /* 1px spectral gradient border (content box painted with the surface colour). */
@@ -294,13 +362,14 @@
   mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
 }
 
-/* Soft fog bank: layered translucent radial clouds. */
+/* Soft fog bank: layered translucent radial clouds. The falloff is built
+   into the gradients (no filter: blur), so the drifting layer never
+   re-rasterises or needs a per-frame blur pass. */
 @utility fog-layer {
   background:
-    radial-gradient(40% 60% at 20% 60%, rgb(192 132 252 / 0.16), transparent 70%),
-    radial-gradient(35% 50% at 70% 40%, rgb(34 211 238 / 0.12), transparent 70%),
-    radial-gradient(50% 70% at 50% 90%, rgb(241 236 255 / 0.07), transparent 70%);
-  filter: blur(30px);
+    radial-gradient(45% 65% at 20% 60%, rgb(192 132 252 / 0.15), rgb(192 132 252 / 0.06) 45%, transparent 75%),
+    radial-gradient(40% 55% at 70% 40%, rgb(34 211 238 / 0.11), rgb(34 211 238 / 0.04) 45%, transparent 75%),
+    radial-gradient(55% 75% at 50% 90%, rgb(241 236 255 / 0.07), rgb(241 236 255 / 0.025) 45%, transparent 75%);
 }
 
 @layer base {
@@ -317,12 +386,21 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    /* Midnight navy at the top fading into deep potion violet. */
     background-color: var(--color-ink);
+  }
+
+  /* Midnight navy at the top fading into deep potion violet. A fixed layer
+     instead of background-attachment: fixed, which repaints the whole page
+     on every scroll frame on many devices. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image:
       radial-gradient(80% 50% at 50% -10%, rgb(34 211 238 / 0.08), transparent 60%),
       linear-gradient(180deg, var(--color-ink) 0%, var(--color-surface) 45%, #110b2e 100%);
-    background-attachment: fixed;
   }
 
   ::selection {
@@ -339,9 +417,44 @@
 }
 
 /*
+ * Performance (redesign spec R6):
+ * - [data-offscreen] (set by usePauseOffscreen) pauses every CSS animation in
+ *   a scene that has scrolled out of view.
+ * - html[data-modal-open] pauses the page behind the element drawer / reset
+ *   dialog, so their backdrop blur is not recomputed every frame.
+ * - Fewer particles on small screens and low-power devices.
+ */
+[data-offscreen] *,
+[data-offscreen] *::after,
+html[data-modal-open] main *:not([role="dialog"] *),
+html[data-modal-open] main *:not([role="dialog"] *)::after {
+  animation-play-state: paused !important;
+}
+
+/* Tiles wait (on their first keyframe) until the band is in view. */
+[data-tiles]:not([data-lit]) > * {
+  animation-play-state: paused;
+}
+
+@media (width < 40rem) {
+  [data-particle="extra"] {
+    display: none;
+  }
+}
+
+html[data-lowpower] [data-particle="extra"] {
+  display: none;
+}
+
+html[data-lowpower] .glass-blur {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/*
  * Reduced motion (Req 6.6, R3.7): disable every keyframe animation and CSS
  * transition and substitute static equivalents — a solid glow for lit vials,
- * hidden bubbles/particles, steady runes and fog. JS motion is handled by
+ * hidden bubbles/particles, steady runes and fog, tiles shown lit. JS motion is handled by
  * <MotionConfig reducedMotion="user"> plus useReducedMotion() in the primitives.
  */
 @media (prefers-reduced-motion: reduce) {
@@ -356,8 +469,12 @@
   html {
     scroll-behavior: auto;
   }
-  .animate-flicker {
-    box-shadow: var(--shadow-glow) !important;
+  .vial-glow::after {
+    opacity: 0.7 !important;
+  }
+  [data-tiles] > * {
+    opacity: 1 !important;
+    transform: none !important;
   }
   .animate-bubble,
   .animate-rise {

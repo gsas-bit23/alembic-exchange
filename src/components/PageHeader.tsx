@@ -29,7 +29,7 @@ export function PageHeader({ eyebrow, title, accent, lead, children }: PageHeade
       <div className="container-page relative flex flex-col items-center gap-4 text-center">
         <motion.p
           {...enter(0)}
-          className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface/70 px-3 py-1 text-xs font-medium text-muted backdrop-blur"
+          className="glass-blur inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface/80 px-3 py-1 text-xs font-medium text-muted"
         >
           <span aria-hidden="true" className="size-1.5 rounded-full bg-gain shadow-[0_0_8px_var(--color-gain)]" />
           {eyebrow}

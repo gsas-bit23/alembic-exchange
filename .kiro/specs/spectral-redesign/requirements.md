@@ -72,3 +72,17 @@ Owner feedback: the dark brown + yellow candlelit theme is unpleasant to look at
 2. `next build` SHALL produce a static export in `out/` including `exchange.html` and `404.html`.
 3. THE repository SHALL no longer contain `.eslintrc.json`; `@eslint/eslintrc` SHALL be a direct devDependency because `eslint.config.mjs` imports it.
 4. Steering files SHALL document the new design system and motion conventions.
+
+### Requirement R6: Smooth performance
+
+**User Story:** As a visitor on a mid-range laptop or phone, I want the haunted effects to stay smooth, so the site never feels laggy.
+
+#### Acceptance Criteria
+
+1. THE App SHALL hold ~60fps while idle and while scrolling on every page, including with the element drawer open, under 4× CPU throttling in Chrome.
+2. Ambient CSS animations SHALL animate only `transform` and `opacity`; decorative layers SHALL NOT use animated `filter`, animated `box-shadow` or `background-attachment: fixed`; backdrop blur SHALL be capped at 8px.
+3. Animated scenes SHALL pause while off screen, and the page behind a modal SHALL pause while the modal is open.
+4. Small screens and low-power devices SHALL render fewer particles.
+5. A live price tick SHALL re-render only the components that display changed live data.
+6. Below-the-fold landing sections SHALL be lazily rendered and code-split while remaining in the static HTML.
+7. No visual element or feature SHALL be removed to achieve R6.1–R6.6.

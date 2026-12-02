@@ -2,31 +2,47 @@
 // Landing hero (Req R2.1): eyebrow, headline, sub-headline, primary and
 // secondary CTA over the spectral backdrop (fog, glowing orbs, rising
 // bubbles, runes), with a cluster of floating live-priced vials.
+// Performance (R6): only the price labels subscribe to the market, so a tick
+// re-renders five <span>s, not the hero; entrances animate opacity/transform
+// only; the vial cluster pauses its CSS loops while off screen.
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import { useRef } from 'react';
+import { memo, useRef } from 'react';
 import { useMarket } from '../providers/MarketProvider';
 import { formatLivePrice } from '@/lib/format';
 import { EASE_OUT } from '../motion/easing';
 import { MotionLink } from '../motion/MotionLink';
 import { SpectralBackdrop } from '../motion/SpectralBackdrop';
+import { usePauseOffscreen } from '../motion/usePauseOffscreen';
 import { HERO_SYMBOLS, LANDING_FACTS } from './landingData';
+import elementsData from '@/data/elements.json';
+import type { ElementInfo } from '@/lib/types';
+
+const ELEMENTS = elementsData as unknown as ElementInfo[];
+const HERO_ELEMENTS = HERO_SYMBOLS.map((s) => ELEMENTS.find((e) => e.symbol === s)).filter(
+  (e): e is ElementInfo => e !== undefined,
+);
+
+/** The only market subscriber in the hero: one live price label. */
+function HeroPrice({ symbol }: { symbol: string }) {
+  const { livePrice } = useMarket();
+  const price = livePrice(symbol);
+  return <>{price === undefined ? '—' : formatLivePrice(price)}</>;
+}
 
 const TILTS = ['-8deg', '5deg', '-3deg', '7deg', '-5deg'];
 const OFFSETS = ['mt-10', 'mt-0', 'mt-16', 'mt-4', 'mt-12'];
 
-function HeroVials() {
-  const { elements, livePrice } = useMarket();
+const HeroVials = memo(function HeroVials() {
+  const ref = usePauseOffscreen<HTMLUListElement>();
   return (
-    <ul aria-label="Sample live vial prices" className="flex items-start justify-center gap-2 sm:gap-5">
-      {HERO_SYMBOLS.map((symbol, i) => {
-        const el = elements.find((e) => e.symbol === symbol);
-        if (!el) return null;
-        const price = livePrice(symbol);
+    <ul ref={ref} aria-label="Sample live vial prices" className="flex items-start justify-center gap-2 sm:gap-5">
+      {HERO_ELEMENTS.map((el, i) => {
+        const symbol = el.symbol;
         return (
           <li
             key={symbol}
-            className={`${OFFSETS[i]} animate-float motion-reduce:animate-none`}
+            className={`${OFFSETS[i]} animate-float will-change-transform motion-reduce:animate-none`}
             style={{ animationDelay: `${i * -1.1}s`, ['--tilt' as string]: TILTS[i] }}
           >
             <div
@@ -56,7 +72,7 @@ function HeroVials() {
             <p className="mt-2 text-center">
               <span className="sr-only">{el.name}: </span>
               <span className="-mx-4 block rounded-md bg-ink/70 px-1 font-mono text-[0.65rem] whitespace-nowrap text-accent">
-                {price === undefined ? '—' : formatLivePrice(price)}
+                <HeroPrice symbol={symbol} />
               </span>
             </p>
           </li>
@@ -64,7 +80,7 @@ function HeroVials() {
       })}
     </ul>
   );
-}
+});
 
 export function Hero() {
   const reduce = useReducedMotion() ?? false;
@@ -74,8 +90,8 @@ export function Hero() {
   const copyY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -40]);
 
   const enter = (delay: number) => ({
-    initial: reduce ? false : { opacity: 0, y: 18, filter: 'blur(8px)' },
-    animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
+    initial: reduce ? false : { opacity: 0, y: 18, scale: 0.985 },
+    animate: { opacity: 1, y: 0, scale: 1 },
     transition: { duration: 0.8, ease: EASE_OUT, delay },
   });
 
@@ -90,7 +106,7 @@ export function Hero() {
         <motion.div style={{ y: copyY }} className="flex flex-col items-start gap-6">
           <motion.p
             {...enter(0)}
-            className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface/70 px-3 py-1 text-xs font-medium text-muted backdrop-blur"
+            className="glass-blur inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface/80 px-3 py-1 text-xs font-medium text-muted"
           >
             <span aria-hidden="true" className="relative flex size-2">
               <span className="absolute inset-0 animate-ping-soft rounded-full bg-gain motion-reduce:animate-none" />
@@ -132,7 +148,11 @@ export function Hero() {
           transition={{ duration: 1, ease: EASE_OUT, delay: 0.2 }}
           className="relative"
         >
-          <div aria-hidden="true" className="absolute inset-x-6 bottom-0 h-16 rounded-[50%] bg-spirit/25 blur-2xl" />
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 -bottom-6 h-28 rounded-[50%]"
+            style={{ background: 'radial-gradient(closest-side, rgb(192 132 252 / 0.25), transparent)' }}
+          />
           <HeroVials />
         </motion.div>
       </div>

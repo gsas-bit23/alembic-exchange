@@ -29,3 +29,11 @@
   - _Requirements: R5.2_
 - [x] 10. Update steering (`product.md`, `tech.md`, `structure.md`), the accessibility hook prompt and README
   - _Requirements: R5.4_
+- [x] 11. Performance pass (R6)
+  - [x] 11.1 Profile with CDP (4× CPU throttle), attribute paint/raster cost per suspect
+  - [x] 11.2 Compositor-only CSS: `vial-glow`, `orb`, pre-softened fog, opacity-only runes, `tile-in`, fixed `body::before`, `glass-blur` cap
+  - [x] 11.3 `usePauseOffscreen`, `useModalOpenFlag`, `PerfHints` + `data-particle="extra"`
+  - [x] 11.4 Memoise tick-heavy trees (Vial/VialGrid, hero, preview, stats, CountUp, backdrop, tiles)
+  - [x] 11.5 Transform-only header condense and FAQ; `lazy-section` + code-split below-fold sections
+  - [x] 11.6 Tests: `motion/perf.test.tsx`, performance block in `theme.test.ts`, async landing tests
+  - _Requirements: R6.1–R6.7_

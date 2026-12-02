@@ -33,7 +33,7 @@ const STEPS = [
 export function HowItWorks() {
   const reduce = useReducedMotion() ?? false;
   return (
-    <section id="how-it-works" aria-labelledby="how-heading" className="container-page py-24 sm:py-32">
+    <section id="how-it-works" aria-labelledby="how-heading" className="container-page lazy-section py-24 sm:py-32">
       <Reveal className="mx-auto mb-14 flex max-w-2xl flex-col items-center gap-3 text-center">
         <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent">The ritual</p>
         <h2 id="how-heading" className="font-display text-3xl font-semibold text-fg sm:text-4xl">

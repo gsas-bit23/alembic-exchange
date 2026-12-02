@@ -64,6 +64,9 @@ describe('axe audit (Req 6.8–6.10)', () => {
   it('landing page has no violations', async () => {
     render(<Shell><Home /></Shell>);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Alembic Exchange');
+    // Wait for the code-split below-fold sections so they are audited too.
+    await screen.findByRole('heading', { name: 'Frequently asked' });
+    await screen.findByRole('list', { name: 'Sample of tradable vials' });
     expect(await violations()).toEqual([]);
   });
 

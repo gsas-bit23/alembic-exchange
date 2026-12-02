@@ -1,4 +1,5 @@
-// Build-time data for the About / Credits page (Req 7.2, 7.3, 6.1).
+// Build-time data for the About / Credits page (Req 7.2, 7.3) and the
+// colour-contrast table in README.md (Req 6.1).
 // Pure functions over bundled data so the page stays a static server component.
 import { BACKGROUNDS, BASE_BG, contrastRatio } from './contrast';
 import { PRICE_SOURCES, type PriceRecord, type PriceSource } from './types';
@@ -36,7 +37,8 @@ export function summarizeSources(records: readonly PriceRecord[]): SourceSummary
 
 /**
  * Text colour tokens, mirroring `--color-*` in src/app/globals.css
- * (theme.test.ts keeps that file honest; about/page.test.tsx checks these match).
+ * (theme.test.ts keeps that file honest; credits.test.ts checks these match it
+ * and the README contrast table).
  */
 export const TEXT_PALETTE = [
   { token: 'fg', hex: '#f1ecff', role: 'Primary body text (moonlight)' },

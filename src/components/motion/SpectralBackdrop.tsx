@@ -1,8 +1,12 @@
+'use client';
 // Decorative haunted-lab backdrop (redesign Req R1.5, R2.1): drifting fog,
 // glowing orbs (gradient mesh), rising potion bubbles and glowing alchemical
-// runes. Pure CSS animation, aria-hidden, no client JS. Under reduced motion
-// every layer is static (motion-reduce classes + the globals.css media block).
-import type { CSSProperties } from 'react';
+// runes. CSS keyframes animating transform/opacity only (R6): orbs and fog
+// are pre-softened gradients rather than filter: blur(), and the whole scene
+// pauses while off screen. Extra bubbles are dropped on small / low-power
+// screens. Under reduced motion every layer is static.
+import { memo, type CSSProperties } from 'react';
+import { usePauseOffscreen } from './usePauseOffscreen';
 
 /** Simple alchemical glyphs drawn as SVG so they never depend on font coverage. */
 const RUNES = {
@@ -55,7 +59,8 @@ export function Rune({ name, className, style }: { name: RuneName; className?: s
       aria-hidden="true"
       focusable="false"
       className={className}
-      style={style}
+      // Static glow; the rune keyframes only animate opacity.
+      style={{ filter: 'drop-shadow(0 0 6px rgb(192 132 252 / 0.8))', ...style }}
     >
       {RUNES[name]}
     </svg>
@@ -63,17 +68,18 @@ export function Rune({ name, className, style }: { name: RuneName; className?: s
 }
 
 // Deterministic layouts (no Math.random) so server and client HTML match.
+// `extra` bubbles are hidden below 40rem and on low-power devices (globals.css).
 const BUBBLES = [
-  { left: '6%', size: 6, delay: '0s', duration: '13s' },
-  { left: '14%', size: 10, delay: '4s', duration: '16s' },
-  { left: '23%', size: 5, delay: '8s', duration: '12s' },
-  { left: '35%', size: 8, delay: '2s', duration: '18s' },
-  { left: '47%', size: 4, delay: '6s', duration: '11s' },
-  { left: '58%', size: 9, delay: '10s', duration: '17s' },
-  { left: '67%', size: 6, delay: '1s', duration: '14s' },
-  { left: '76%', size: 11, delay: '7s', duration: '19s' },
-  { left: '85%', size: 5, delay: '3s', duration: '12s' },
-  { left: '93%', size: 7, delay: '9s', duration: '15s' },
+  { left: '6%', size: 6, delay: '0s', duration: '13s', extra: false },
+  { left: '14%', size: 10, delay: '4s', duration: '16s', extra: true },
+  { left: '23%', size: 5, delay: '8s', duration: '12s', extra: false },
+  { left: '35%', size: 8, delay: '2s', duration: '18s', extra: true },
+  { left: '47%', size: 4, delay: '6s', duration: '11s', extra: false },
+  { left: '58%', size: 9, delay: '10s', duration: '17s', extra: true },
+  { left: '67%', size: 6, delay: '1s', duration: '14s', extra: false },
+  { left: '76%', size: 11, delay: '7s', duration: '19s', extra: true },
+  { left: '85%', size: 5, delay: '3s', duration: '12s', extra: false },
+  { left: '93%', size: 7, delay: '9s', duration: '15s', extra: true },
 ] as const;
 
 const RUNE_LAYOUT: { name: RuneName; top: string; left: string; size: number; delay: string }[] = [
@@ -90,29 +96,38 @@ export interface SpectralBackdropProps {
   variant?: 'hero' | 'page';
 }
 
-export function SpectralBackdrop({ variant = 'hero' }: SpectralBackdropProps) {
+function SpectralBackdropImpl({ variant = 'hero' }: SpectralBackdropProps) {
   const hero = variant === 'hero';
+  const ref = usePauseOffscreen<HTMLDivElement>();
   return (
-    <div aria-hidden="true" data-testid="spectral-backdrop" className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div
+      ref={ref}
+      aria-hidden="true"
+      data-testid="spectral-backdrop"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
       <div className="bg-grid absolute inset-0" />
 
       {/* Glowing orbs: a slow gradient mesh in cyan, violet and toxic green. */}
-      <div className="absolute -top-32 left-[8%] size-[28rem] animate-drift rounded-full bg-accent/20 blur-3xl motion-reduce:animate-none" />
       <div
-        className="absolute -top-10 right-[4%] size-[32rem] animate-drift rounded-full bg-spirit/20 blur-3xl motion-reduce:animate-none"
-        style={{ animationDelay: '-7s' }}
+        className="orb absolute -top-48 left-[2%] size-[36rem] animate-drift will-change-transform motion-reduce:animate-none"
+        style={{ ['--orb' as string]: 'rgb(34 211 238 / 0.2)' }}
+      />
+      <div
+        className="orb absolute -top-24 right-[-2%] size-[40rem] animate-drift will-change-transform motion-reduce:animate-none"
+        style={{ ['--orb' as string]: 'rgb(192 132 252 / 0.2)', animationDelay: '-7s' }}
       />
       {hero && (
         <div
-          className="absolute bottom-[-12rem] left-[38%] size-[26rem] animate-drift rounded-full bg-gain/10 blur-3xl motion-reduce:animate-none"
-          style={{ animationDelay: '-13s' }}
+          className="orb absolute bottom-[-16rem] left-[34%] size-[34rem] animate-drift will-change-transform motion-reduce:animate-none"
+          style={{ ['--orb' as string]: 'rgb(52 211 153 / 0.1)', animationDelay: '-13s' }}
         />
       )}
 
       {/* Drifting fog banks along the floor of the scene. */}
-      <div className="fog-layer absolute inset-x-[-20%] bottom-[-10%] h-2/3 animate-fog motion-reduce:animate-none" />
+      <div className="fog-layer absolute inset-x-[-20%] bottom-[-10%] h-2/3 animate-fog will-change-transform motion-reduce:animate-none" />
       <div
-        className="fog-layer absolute inset-x-[-25%] bottom-[-20%] h-1/2 animate-fog opacity-70 motion-reduce:animate-none"
+        className="fog-layer absolute inset-x-[-25%] bottom-[-20%] h-1/2 animate-fog opacity-70 will-change-transform motion-reduce:animate-none"
         style={{ animationDelay: '-19s', animationDirection: 'alternate-reverse' }}
       />
 
@@ -130,6 +145,7 @@ export function SpectralBackdrop({ variant = 'hero' }: SpectralBackdropProps) {
       {(hero ? BUBBLES : BUBBLES.slice(0, 5)).map((b, i) => (
         <span
           key={b.left}
+          data-particle={b.extra ? 'extra' : undefined}
           className={`absolute -bottom-4 animate-rise rounded-full border motion-reduce:hidden ${
             i % 3 === 0 ? 'border-gain/50 bg-gain/15' : i % 3 === 1 ? 'border-accent/50 bg-accent/15' : 'border-spirit/50 bg-spirit/15'
           }`}
@@ -148,5 +164,8 @@ export function SpectralBackdrop({ variant = 'hero' }: SpectralBackdropProps) {
     </div>
   );
 }
+
+/** Memoised: props never change, so market ticks never re-render the scene. */
+export const SpectralBackdrop = memo(SpectralBackdropImpl);
 
 export default SpectralBackdrop;

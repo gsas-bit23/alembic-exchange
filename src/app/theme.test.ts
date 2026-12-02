@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(fileURLToPath(new URL('./globals.css', import.meta.url)), 'utf8');
+/** globals.css without comments, for checks on declarations only. */
+const rules = css.replace(/\/\*[\s\S]*?\*\//g, '');
 const layout = readFileSync(fileURLToPath(new URL('./layout.tsx', import.meta.url)), 'utf8');
 
 const BASE = '#060a1a';
@@ -114,10 +116,12 @@ describe('animations (Req 6.2, 6.3, 6.6, R1.5)', () => {
     keyframes('bubble');
   });
 
-  it('flicker keyframes have at least three distinct glow steps', () => {
+  it('flicker keyframes have at least three distinct glow steps on the vial glow layer', () => {
     const body = keyframes('flicker');
     expect(css).toMatch(/--animate-flicker:\s*flicker\b[^;]*infinite/);
-    expect(new Set(body.match(/box-shadow:\s*[^;]+/g)).size).toBeGreaterThanOrEqual(3);
+    expect(new Set(body.match(/opacity:\s*[\d.]+/g)).size).toBeGreaterThanOrEqual(3);
+    // The glow itself is a static shadow on ::after; only its opacity flickers.
+    expect(css).toMatch(/@utility vial-glow\s*{[\s\S]*?&::after\s*{[^}]*box-shadow:\s*var\(--shadow-glow-bright\)[^}]*animation:\s*var\(--animate-flicker\)/);
   });
 
   it.each(['fog', 'drift', 'rise', 'rune', 'float'])('defines the %s haunted-lab animation', (name) => {
@@ -131,7 +135,47 @@ describe('animations (Req 6.2, 6.3, 6.6, R1.5)', () => {
     const block = css.slice(idx);
     expect(block).toMatch(/animation:\s*none\s*!important/);
     expect(block).toMatch(/transition-duration:\s*0s\s*!important/);
-    expect(block).toMatch(/\.animate-flicker\s*{[^}]*box-shadow:\s*var\(--shadow-glow\)/);
+    expect(block).toMatch(/\.vial-glow::after\s*{[^}]*opacity:\s*0\.7\s*!important/);
+  });
+});
+
+/** Bodies of every @keyframes rule, by name. */
+function allKeyframes(): Map<string, string> {
+  const names = [...css.matchAll(/@keyframes ([a-z-]+)/g)].map((m) => m[1]);
+  return new Map(names.map((n) => [n, keyframes(n)]));
+}
+
+describe('performance (R6)', () => {
+  it('ambient keyframes animate only transform and opacity (compositor-only)', () => {
+    // sheen pans gradient text (background-position) and is paused off screen.
+    const allowed = /^(transform|opacity|background-position)$/;
+    const offenders: string[] = [];
+    for (const [name, body] of allKeyframes()) {
+      for (const [, prop] of body.matchAll(/([a-z-]+)\s*:/g)) {
+        if (!allowed.test(prop)) offenders.push(`${name}: ${prop}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('decorative layers use pre-softened gradients, not filter: blur()', () => {
+    expect(rules).not.toMatch(/(?<!backdrop-)filter:\s*blur\(/);
+    const blurs = [...css.matchAll(/backdrop-filter:\s*blur\((\d+)px\)/g)].map((m) => Number(m[1]));
+    expect(Math.max(...blurs)).toBeLessThanOrEqual(8);
+  });
+
+  it('does not use background-attachment: fixed (repaints on scroll)', () => {
+    expect(rules).not.toMatch(/background-attachment:\s*fixed/);
+  });
+
+  it('pauses off-screen scenes and the page behind modals', () => {
+    expect(css).toMatch(/\[data-offscreen\] \*[\s\S]*?animation-play-state:\s*paused/);
+    expect(css).toMatch(/html\[data-modal-open\][\s\S]*?animation-play-state:\s*paused/);
+  });
+
+  it('drops extra particles on small screens and low-power devices', () => {
+    expect(css).toMatch(/@media \(width < 40rem\)\s*{\s*\[data-particle="extra"\]\s*{\s*display:\s*none/);
+    expect(css).toMatch(/html\[data-lowpower\] \[data-particle="extra"\]/);
   });
 });
 

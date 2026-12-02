@@ -5,9 +5,8 @@ import { Hero } from '@/components/landing/Hero';
 import { LiveStatsStrip } from '@/components/landing/LiveStatsStrip';
 import { HowItWorks } from '@/components/landing/HowItWorks';
 import { FeatureGrid } from '@/components/landing/FeatureGrid';
-import { ExchangePreview } from '@/components/landing/ExchangePreview';
-import { Faq } from '@/components/landing/Faq';
-import { FinalCta } from '@/components/landing/FinalCta';
+// Code-split below-the-fold sections (still server-rendered).
+import { ExchangePreview, Faq, FinalCta } from '@/components/landing/BelowFold';
 
 export default function Home() {
   return (

@@ -1,12 +1,13 @@
 'use client';
 
 // A single periodic-table cell rendered as a glass vial (Req 1.2–1.5).
-// Tradable: coloured potion fill, rising bubbles, spectral flicker glow, live
+// Tradable: coloured potion fill, rising bubbles, spectral flicker glow (an
+// opacity-only ::after layer, see `vial-glow` in globals.css), live
 // price, hover lift. Corked: dimmed glass, sealed stopper, no liquid, tooltip with the cork reason
 // on hover or focus. Keyboard roving focus (arrow keys, Home/End, Enter/Space)
 // is owned by VialGrid; this component only accepts `tabIndex`, `ref` and `onFocus`.
 
-import { useId, useState, type CSSProperties, type KeyboardEvent, type Ref } from 'react';
+import { memo, useId, useState, type CSSProperties, type KeyboardEvent, type Ref } from 'react';
 import type { ElementInfo } from '@/lib/types';
 import { formatLivePrice } from '@/lib/format';
 
@@ -26,7 +27,7 @@ export interface VialProps {
   style?: CSSProperties;
 }
 
-export function Vial({
+function VialImpl({
   element,
   livePrice,
   focused = false,
@@ -76,7 +77,7 @@ export function Vial({
         // inherits, so outline-solid is required for the 2px ring to render (Req 6.7).
         'outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
         tradable
-          ? 'vial-tradable animate-flicker border-line-strong bg-glass motion-reduce:glow-static'
+          ? 'vial-tradable vial-glow border-line-strong bg-glass motion-reduce:glow-static'
           : 'vial-corked border-line/70 bg-surface/60',
         openable
           ? 'cursor-pointer hover:-translate-y-0.5 hover:border-accent/70 focus-visible:-translate-y-0.5'
@@ -167,5 +168,11 @@ export function Vial({
     </div>
   );
 }
+
+/**
+ * Memoised (R6): VialGrid passes stable callbacks and styles, so a market
+ * tick re-renders only the vials whose live price changed.
+ */
+export const Vial = memo(VialImpl);
 
 export default Vial;

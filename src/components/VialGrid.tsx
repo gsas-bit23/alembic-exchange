@@ -7,7 +7,7 @@
 // tabindex); arrow keys / Home / End move focus between cells via
 // `nextGridIndex`, and Enter / Space open the Element_Drawer for tradable vials.
 
-import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { ElementInfo } from '@/lib/types';
 import { buildGridRows, isGridNavKey, nextGridIndex } from '@/lib/gridLayout';
 import { Vial } from './Vial';
@@ -32,12 +32,19 @@ export function VialGrid({ elements, livePrice, onOpen, tradingEnabled = true }:
   // Roving-focus key: index of the cell in visual reading order (row, then column).
   const [activeIndex, setActiveIndex] = useState(0);
   const cellRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  const setCellRef = useCallback(
-    (index: number) => (node: HTMLDivElement | null) => {
-      cellRefs.current[index] = node;
-    },
-    []
+  // Per-cell props that never change between renders (R6): stable ref
+  // callbacks, focus handlers and grid placement, so memoised <Vial>s only
+  // re-render when their own price or focus state changes on a market tick.
+  const cellProps = useMemo(
+    () =>
+      cells.map(({ position }, i) => ({
+        ref: (node: HTMLDivElement | null) => {
+          cellRefs.current[i] = node;
+        },
+        onFocus: () => setActiveIndex(i),
+        style: { gridColumn: position.col, gridRow: position.row },
+      })),
+    [cells]
   );
 
   // Keep one tab stop even if `elements` shrinks below the stored index.
@@ -82,19 +89,20 @@ export function VialGrid({ elements, livePrice, onOpen, tradingEnabled = true }:
     >
       {rows.map(({ row, cells }, rowIdx) => (
         <div key={row} role="row" aria-rowindex={rowIdx + 1} className="contents">
-          {cells.map(({ element, position }) => {
+          {cells.map(({ element }) => {
             const i = index++;
+            const stable = cellProps[i];
             return (
               <Vial
                 key={element.number}
-                ref={setCellRef(i)}
+                ref={stable.ref}
                 element={element}
                 livePrice={element.tradable ? livePrice(element.symbol) : undefined}
                 focused={i === rovingIndex}
                 tabIndex={i === rovingIndex ? 0 : -1}
-                onFocus={() => setActiveIndex(i)}
+                onFocus={stable.onFocus}
                 onOpen={tradingEnabled ? onOpen : undefined}
-                style={{ gridColumn: position.col, gridRow: position.row }}
+                style={stable.style}
               />
             );
           })}

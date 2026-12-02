@@ -15,6 +15,7 @@ import { SoundToggle } from '@/components/SoundToggle';
 import { StorageWarningBanner } from '@/components/StorageWarningBanner';
 import { MarketPricesError } from '@/components/PricesErrorState';
 import { Disclaimer } from '@/components/Disclaimer';
+import { PerfHints } from '@/components/motion/PerfHints';
 
 export const metadata: Metadata = {
   title: 'Alembic Exchange — paper-trade the periodic table',
@@ -36,6 +37,7 @@ export default function RootLayout({
     <html lang="en">
       <body className="flex min-h-screen flex-col bg-ink font-sans text-fg antialiased">
         <Providers>
+          <PerfHints />
           <Header soundToggle={<SoundToggle />} />
           <StorageWarningBanner />
           <MarketPricesError />

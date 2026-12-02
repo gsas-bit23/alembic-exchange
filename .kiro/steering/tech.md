@@ -52,8 +52,8 @@ Haunted alchemy for Kiroween, in midnight navy → deep potion violet with spect
 
 - Every text token must reach 4.5:1 on all four backgrounds (`BACKGROUNDS` in `contrast.ts`). Components may only colour text with these tokens (`a11y.contrast.test.ts` scans class strings). Translucent chips/tints are composited in that test; add a pair there when you introduce a new tinted surface.
 - Body background: fixed gradient from `ink` (top) to deep violet (bottom), set in `@layer base`.
-- Custom utilities: `container-page` (max 72rem, page gutter), `card-glass` (violet glass panel), `border-gradient` (cyan → violet → green 1px border), `text-gradient` (cyan → violet text), `bg-grid` (arcane grid), `fog-layer` (fog clouds), `glow-static` (static vial glow).
-- CSS keyframes (`--animate-*`): `bubble`, `liquid`, `flicker` (vial glow, shadow only, ≥3 steps), `fog`, `drift` (orbs), `float` (hero vials), `rise` (potion bubbles), `rune`, `sheen` (gradient pan), `ping-soft`.
+- Custom utilities: `container-page` (max 72rem, page gutter), `card-glass` (violet glass panel), `glass-blur` (capped backdrop blur), `border-gradient` (cyan → violet → green 1px border), `text-gradient` (cyan → violet text), `bg-grid` (arcane grid), `fog-layer` (fog clouds), `orb` (glowing orb), `vial-glow` / `glow-static` (flickering / static vial glow), `lazy-section` (content-visibility).
+- CSS keyframes (`--animate-*`): `bubble`, `liquid`, `flicker` (opacity of the `vial-glow` layer, ≥3 steps), `tile-in` (tile band), `fog`, `drift` (orbs), `float` (hero vials), `rise` (potion bubbles), `rune` (opacity; static drop-shadow), `sheen` (gradient pan), `ping-soft`.
 - Decorative scenes: `SpectralBackdrop` (`hero` | `page` variants; fog, orbs, bubbles, SVG runes, all `aria-hidden`) and `FlickerTiles` (tiles flicker in on scroll).
 - Shapes: `rounded-xl` controls, `rounded-2xl` cards, `rounded-3xl` showcase frames; pill nav and chips.
 
@@ -87,6 +87,15 @@ Haunted alchemy for Kiroween, in midnight navy → deep potion violet with spect
 
 ## Performance
 
-- Target Lighthouse ≥ 80.
+- Target Lighthouse ≥ 80, and 60fps on mid-range laptops and phones (profiled with Chrome at 4× CPU throttle).
+- **Animate only `transform` and `opacity`** in keyframes (`theme.test.ts` enforces it; `sheen`'s background-position is the one exception). Glows that pulse use a static shadow on a layer whose opacity animates (`vial-glow`'s `::after`), never an animated `box-shadow` or `filter`.
+- **No `filter: blur()`** on decorative layers: orbs use the `orb` utility (radial gradient, colour via `--orb`) and fog is a pre-softened `fog-layer`. Backdrop blur only through `glass-blur` (8px cap, off on low-power devices); `card-glass` itself has no backdrop-filter.
+- **No `background-attachment: fixed`**: the page gradient is a fixed `body::before` layer.
+- **Pause what nobody sees**: wrap animated scenes with `usePauseOffscreen` (one IntersectionObserver per scene, sets `data-offscreen`); call `useModalOpenFlag(open)` in any modal so the page behind it pauses (`html[data-modal-open]`).
+- **Particles**: mark optional ones `data-particle="extra"`; they hide below 40rem and on `html[data-lowpower]` (set by `PerfHints` for ≤4 cores, ≤4 GB memory or Save-Data).
+- **`will-change: transform`** only on a few large, always-moving layers (orbs, fog, hero vials, the preview frame), never on per-cell elements.
+- **Ticks re-render leaves only**: components that read `useMarket()` should be the small leaves that show live data (`HeroPrice`, `LivePrice`, `TickCount`, `FocusLive`); scenes and lists around them are `memo`'d. `Vial` is `memo`'d and `VialGrid` passes it stable ref/focus/style props, so a tick re-renders only the vials whose price moved. Counters write digits to the DOM directly (`CountUp`).
+- **Lazy below the fold**: landing sections use `lazy-section` (`content-visibility: auto`), and `ExchangePreview`, `Faq`, `FinalCta` are code-split via `landing/BelowFold.tsx` (`next/dynamic`, still server-rendered). Tests must `await` them (`findBy…`).
+- **No layout animation**: no `height: auto`/padding transitions. The FAQ fades its panel and glides siblings with `layout="position"`; the header condenses with transforms.
 - No images, video or GIFs: backdrops are CSS gradients and inline SVG; infinite loops are CSS keyframes, motion/react handles entrances and interaction only.
 - Fonts self-hosted via `@fontsource` latin subsets (`font-display: swap`), only the weights in `layout.tsx`.

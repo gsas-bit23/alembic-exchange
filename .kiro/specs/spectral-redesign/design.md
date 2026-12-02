@@ -62,3 +62,25 @@ Client component. `useScroll` + `useMotionValueEvent` set `data-scrolled` after 
 - **Landing at `/`, shelf at `/exchange`** rather than a landing section above the grid: gives the hero full height and keeps the exchange focused. Trade-off: one more click to trade; mitigated by CTAs in the hero, preview and final CTA, and the Exchange nav link.
 - **Flicker kept, opacity dropped**: the vial flicker animates box-shadow only, so text never dims below its checked contrast (the old 0.78 opacity step is gone).
 - **lucide-react** for icons, matching ChainSeek, instead of hand-drawn SVGs; runes stay inline SVG because Unicode alchemical glyphs lack font coverage.
+
+## Performance (R6)
+
+Profiled with a CDP script (headless Chrome, 4× CPU throttle, rAF frame timing + timeline trace) on the static export. Attribution runs that disabled one suspect at a time showed:
+
+| Cause | Evidence (desktop, before) | Fix |
+|---|---|---|
+| `backdrop-filter` over animated scenery (header 24px, every `card-glass` 14px, drawer backdrop over 118 animating vials) | Disabling it alone: landing 48→60fps, drawer open 16→54fps | `card-glass` loses backdrop-filter; `glass-blur` (8px) only where glass overlaps motion, off on low-power; page behind modals paused (`data-modal-open`) |
+| Vial `flicker` animating `box-shadow` (39 shelf + 12 preview vials) | ~2,000 paints / 4s on the landing page; exchange raster 610ms / 4s | Static shadow on `::after`, opacity-only flicker (`vial-glow`) |
+| `filter: blur()` on drifting orbs/fog, animated `drop-shadow` on runes | Per-frame blur passes on large layers | `orb` gradients, pre-softened `fog-layer`, static rune glow + opacity keyframes |
+| `sheen` background-position pan | Most of the landing page's remaining raster time | Kept (visual feature); paused off screen with its scene |
+| Market ticks re-rendering whole sections and all 118 vials (new inline props each render) | — | Leaf subscribers, `memo`, stable per-cell props |
+| 39 per-tile motion observers + JS keyframes, per-frame React renders in `CountUp`, layout animations (FAQ `height: auto`, header padding) | — | One observer + CSS `tile-in`; DOM-written counters; transform/opacity-only FAQ and header |
+
+Results (fps idle / scroll, dropped frames in brackets):
+
+| Page | Before | After |
+|---|---|---|
+| `/` desktop | 48.5 (14) / 49.0 (12) | 59.2 (2) / 58.8 (1) |
+| `/exchange` desktop | 34.3 (30) / 30.8 (25) | 59.8 (1) / 59.6 (0) |
+| `/exchange` drawer open | 16.0 (62) | 59.5 (1) |
+| `/exchange` phone 390px | 58.5 (3) / 57.4 (1) | 59.5 (0) / 60.0 (0) |

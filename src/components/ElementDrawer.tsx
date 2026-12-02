@@ -13,6 +13,7 @@ import { SimulatedMarketLabel } from './SimulatedMarketLabel';
 import { formatLivePrice, formatPurse } from '@/lib/format';
 import { readableColor } from '@/lib/contrast';
 import { X } from 'lucide-react';
+import { useModalOpenFlag } from './motion/useModalOpenFlag';
 
 export interface ElementDrawerProps {
   symbol: string | null;
@@ -119,6 +120,8 @@ export function ElementDrawer({ symbol, open, onClose, returnFocusRef }: Element
 
   const chartColor = ref ? readableColor(ref.vialColor, 'var(--color-accent)') : undefined;
   const visible = open && symbol !== null;
+  // Pause the shelf's animations behind the blurred backdrop (R6).
+  useModalOpenFlag(visible);
 
   return (
     <>

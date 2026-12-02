@@ -21,7 +21,7 @@ alembic-exchange/
 │   │   ├── page.test.tsx         # Landing, CountUp, 404 tests
 │   │   ├── exchange/page.tsx     # → ExchangeClient (vial grid + drawer + summary)
 │   │   ├── portfolio/page.tsx    # → PortfolioClient (holdings, trade history, reset)
-│   │   ├── about/page.tsx        # Credits, data sources, disclaimers, contrast table
+│   │   ├── about/page.tsx        # Credits, data sources, disclaimers
 │   │   ├── not-found.tsx         # 404 ("This vial has evaporated")
 │   │   └── theme.test.ts         # Palette, no-brown, animations, fonts
 │   ├── components/
@@ -30,9 +30,11 @@ alembic-exchange/
 │   │   │   ├── MarketProvider.tsx  # Spirit_Tick session: seeded PRNG, live prices, history
 │   │   │   └── AccountProvider.tsx # Purse/portfolio/history state + localStorage sync
 │   │   ├── motion/               # PageTransition, Reveal/Stagger, CountUp, MotionLink,
-│   │   │                         #   FlickerTiles, SpectralBackdrop (+ Rune), easing.ts
+│   │   │                         #   FlickerTiles, SpectralBackdrop (+ Rune), easing.ts,
+│   │   │                         #   usePauseOffscreen, useModalOpenFlag, PerfHints, perf.test
 │   │   ├── landing/              # Hero, LiveStatsStrip, HowItWorks, FeatureGrid,
-│   │   │                         #   ExchangePreview, Faq, FinalCta, landingData.ts
+│   │   │                         #   ExchangePreview, Faq, FinalCta, landingData.ts,
+│   │   │                         #   BelowFold.tsx (code-split below-fold sections)
 │   │   ├── PageHeader.tsx        # Inner-page header band (eyebrow, gradient h1, lead)
 │   │   ├── Header.tsx            # Sticky glass nav + active pill + purse balance
 │   │   ├── ExchangeClient.tsx    # /exchange client shell (grid, drawer, summary)
@@ -65,7 +67,7 @@ alembic-exchange/
 │   │   ├── chartScale.ts         # Price chart scaling helpers
 │   │   ├── format.ts             # Gold_Crown / kg / timestamp formatting
 │   │   ├── contrast.ts           # WCAG contrast maths, BASE_BG, BACKGROUNDS
-│   │   ├── credits.ts            # Attribution text, source summaries, contrast matrix
+│   │   ├── credits.ts            # Attribution text, source summaries, contrast matrix (README table)
 │   │   ├── ambientAudio.ts       # Web Audio drone, volume cap 0.5
 │   │   └── *.test.ts             # Colocated unit, *.property.test.ts, *.smoke.test.ts
 │   ├── data/

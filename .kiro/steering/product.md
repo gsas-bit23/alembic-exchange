@@ -9,7 +9,7 @@ Alembic Exchange is a haunted alchemist's market: a browser-based paper-trading 
 - `/` — animated landing page that introduces the product: hero with CTAs, live stats strip, how it works, feature cards, live exchange preview, FAQ, final CTA.
 - `/exchange` — the 118-vial shelf, element drawer and trade form (the app itself).
 - `/portfolio` — holdings, P&L, trade history, reset.
-- `/about` — credits, data sources, contrast table.
+- `/about` — credits and data sources (the contrast table is in README.md under "Accessibility").
 - 404 — "This vial has evaporated".
 
 ## Contest Context

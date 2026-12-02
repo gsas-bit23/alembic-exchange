@@ -1,22 +1,28 @@
 'use client';
 // Closing call to action (Req R2.7): a glowing spectral-bordered card with
-// fog and runes, pointing to the exchange and the credits.
+// fog and runes, pointing to the exchange and the credits. The scene pauses
+// while off screen; the orb is a gradient, not a blur filter (R6).
 import { ArrowRight, BookOpen } from 'lucide-react';
 import { MotionLink } from '../motion/MotionLink';
 import { Reveal } from '../motion/Reveal';
 import { Rune } from '../motion/SpectralBackdrop';
+import { usePauseOffscreen } from '../motion/usePauseOffscreen';
 import { LANDING_FACTS } from './landingData';
 
 export function FinalCta() {
+  const ref = usePauseOffscreen<HTMLElement>();
   return (
-    <section aria-labelledby="cta-heading" className="container-page py-16 sm:py-24">
+    <section ref={ref} aria-labelledby="cta-heading" className="container-page py-16 sm:py-24">
       <Reveal
         y={40}
         className="border-gradient relative isolate overflow-hidden rounded-3xl px-6 py-16 text-center shadow-[0_40px_120px_-40px_rgb(34_211_238/0.45)] sm:px-12"
       >
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="fog-layer absolute inset-x-[-20%] bottom-[-30%] h-full animate-fog motion-reduce:animate-none" />
-          <div className="absolute -top-24 left-1/2 size-80 -translate-x-1/2 rounded-full bg-spirit/20 blur-3xl" />
+          <div className="fog-layer absolute inset-x-[-20%] bottom-[-30%] h-full animate-fog will-change-transform motion-reduce:animate-none" />
+          <div
+            className="orb absolute -top-40 left-1/2 size-[30rem] -translate-x-1/2"
+            style={{ ['--orb' as string]: 'rgb(192 132 252 / 0.2)' }}
+          />
           <Rune name="sun" className="absolute top-8 left-8 size-10 animate-rune text-accent motion-reduce:animate-none" />
           <Rune
             name="mercury"

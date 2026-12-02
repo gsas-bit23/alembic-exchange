@@ -3,7 +3,12 @@
 // the shelf and drawer, fed by the real MarketProvider so prices tick here
 // too. The frame tilts gently into place as it scrolls into view. Below it,
 // every tradable element's tile flickers in.
-import { useRef } from 'react';
+//
+// Performance (R6): the section itself never reads the market. Only the
+// price labels and the focus panel's live block subscribe, so a tick
+// re-renders a few leaves instead of the frame and the 39-tile band. Vial
+// glows animate opacity only, and the scene pauses while off screen.
+import { memo, useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { useMarket } from '../providers/MarketProvider';
@@ -12,24 +17,105 @@ import { SimulatedMarketLabel } from '../SimulatedMarketLabel';
 import { FlickerTiles } from '../motion/FlickerTiles';
 import { MotionLink } from '../motion/MotionLink';
 import { Reveal } from '../motion/Reveal';
+import { usePauseOffscreen } from '../motion/usePauseOffscreen';
 import { formatLivePrice } from '@/lib/format';
 import { readableColor } from '@/lib/contrast';
+import elementsData from '@/data/elements.json';
+import pricesData from '@/data/prices.json';
+import type { ElementInfo, PriceRecord } from '@/lib/types';
 import { PREVIEW_FOCUS, PREVIEW_SYMBOLS, TILE_BAND } from './landingData';
 
+const ELEMENTS = elementsData as unknown as ElementInfo[];
+const PRICES = pricesData as PriceRecord[];
+const PREVIEW_ELEMENTS = PREVIEW_SYMBOLS.map((s) => ELEMENTS.find((e) => e.symbol === s)).filter(
+  (e): e is ElementInfo => e !== undefined,
+);
+const FOCUS = ELEMENTS.find((e) => e.symbol === PREVIEW_FOCUS);
+const FOCUS_REF = PRICES.find((p) => p.symbol === PREVIEW_FOCUS);
+const FOCUS_CHART_COLOR = FOCUS_REF ? readableColor(FOCUS_REF.vialColor, 'var(--color-accent)') : undefined;
+
+/** Live price text for one symbol: the only part of a preview vial that ticks. */
+function LivePrice({ symbol }: { symbol: string }) {
+  const { livePrice } = useMarket();
+  const price = livePrice(symbol);
+  return <>{price === undefined ? '—' : formatLivePrice(price)}</>;
+}
+
+/** Live price and chart of the focused element. */
+function FocusLive() {
+  const { livePrice, priceHistory } = useMarket();
+  const live = livePrice(PREVIEW_FOCUS);
+  return (
+    <>
+      <p className="flex items-baseline justify-between gap-2 text-sm">
+        <span className="text-faint">Live price</span>
+        <span className="font-mono text-lg font-semibold text-accent">
+          {live === undefined ? '—' : formatLivePrice(live)}
+        </span>
+      </p>
+      {FOCUS_REF && (
+        <p className="flex items-baseline justify-between gap-2 text-xs">
+          <span className="text-faint">Reference ({FOCUS_REF.source})</span>
+          <span className="font-mono text-muted">{formatLivePrice(FOCUS_REF.priceUsdPerKg)}</span>
+        </p>
+      )}
+      {FOCUS && (
+        <PriceChart
+          history={priceHistory[PREVIEW_FOCUS] ?? []}
+          symbol={PREVIEW_FOCUS}
+          name={FOCUS.name}
+          vialColor={FOCUS_CHART_COLOR}
+        />
+      )}
+    </>
+  );
+}
+
+const PreviewShelf = memo(function PreviewShelf() {
+  return (
+    <ul aria-label="Sample of tradable vials" className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+      {PREVIEW_ELEMENTS.map((el) => {
+        const active = el.symbol === PREVIEW_FOCUS;
+        return (
+          <li
+            key={el.symbol}
+            className={`vial-glow relative flex aspect-[3/4] flex-col items-center justify-between rounded-t-md rounded-b-xl border p-1 motion-reduce:glow-static ${
+              active ? 'border-accent' : 'border-line-strong'
+            } bg-glass`}
+            style={{ ['--vial-glow' as string]: `${el.vialColor}88` }}
+          >
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 h-3/5 rounded-b-xl opacity-70"
+              style={{ backgroundColor: el.vialColor }}
+            />
+            <span aria-hidden="true" className="relative self-start rounded bg-ink/80 px-0.5 font-mono text-[0.55rem] text-muted">
+              {el.number}
+            </span>
+            <span className="relative rounded bg-ink/70 px-1 font-display text-sm font-semibold text-fg">
+              <span className="sr-only">{el.name} </span>
+              <span aria-hidden="true">{el.symbol}</span>
+            </span>
+            <span className="relative max-w-full truncate rounded bg-ink/80 px-0.5 font-mono text-[0.5rem] text-accent">
+              <LivePrice symbol={el.symbol} />
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+});
+
 export function ExchangePreview() {
-  const { elements, livePrice, referencePrices, priceHistory } = useMarket();
   const reduce = useReducedMotion() ?? false;
   const ref = useRef<HTMLDivElement>(null);
+  const sceneRef = usePauseOffscreen<HTMLElement>();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'center center'] });
   const rotateX = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : 14, 0]);
   const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 0.94, 1]);
 
-  const focus = elements.find((e) => e.symbol === PREVIEW_FOCUS);
-  const focusRef = referencePrices[PREVIEW_FOCUS];
-  const focusLive = livePrice(PREVIEW_FOCUS);
-
   return (
-    <section aria-labelledby="preview-heading" className="relative py-24 sm:py-32">
+    <section ref={sceneRef} aria-labelledby="preview-heading" className="lazy-section relative py-24 sm:py-32">
       <div className="container-page">
         <Reveal className="mx-auto mb-12 flex max-w-2xl flex-col items-center gap-3 text-center">
           <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-gain">Inside the lab</p>
@@ -44,7 +130,7 @@ export function ExchangePreview() {
         <div ref={ref} style={{ perspective: 1400 }}>
           <motion.figure
             style={{ rotateX, scale, transformOrigin: 'center top' }}
-            className="border-gradient mx-auto max-w-5xl overflow-hidden rounded-3xl shadow-[0_40px_120px_-40px_rgb(192_132_252/0.5)]"
+            className="border-gradient mx-auto max-w-5xl overflow-hidden rounded-3xl shadow-[0_40px_120px_-40px_rgb(192_132_252/0.5)] will-change-transform"
           >
             <div className="flex items-center gap-2 border-b border-line bg-elevated/80 px-4 py-3" aria-hidden="true">
               <span className="size-2.5 rounded-full bg-loss/70" />
@@ -55,63 +141,16 @@ export function ExchangePreview() {
             <div className="grid gap-4 bg-surface p-4 sm:p-6 md:grid-cols-[1.4fr_1fr]">
               <div className="flex flex-col gap-3">
                 <SimulatedMarketLabel />
-                <ul aria-label="Sample of tradable vials" className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-                  {PREVIEW_SYMBOLS.map((symbol) => {
-                    const el = elements.find((e) => e.symbol === symbol);
-                    if (!el) return null;
-                    const price = livePrice(symbol);
-                    const active = symbol === PREVIEW_FOCUS;
-                    return (
-                      <li
-                        key={symbol}
-                        className={`relative flex aspect-[3/4] flex-col items-center justify-between overflow-hidden rounded-t-md rounded-b-xl border p-1 animate-flicker motion-reduce:glow-static ${
-                          active ? 'border-accent' : 'border-line-strong'
-                        } bg-glass`}
-                        style={{ ['--vial-glow' as string]: `${el.vialColor}88` }}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-0 bottom-0 h-3/5 opacity-70"
-                          style={{ backgroundColor: el.vialColor }}
-                        />
-                        <span aria-hidden="true" className="relative self-start rounded bg-ink/80 px-0.5 font-mono text-[0.55rem] text-muted">
-                          {el.number}
-                        </span>
-                        <span className="relative rounded bg-ink/70 px-1 font-display text-sm font-semibold text-fg">
-                          <span className="sr-only">{el.name} </span>
-                          <span aria-hidden="true">{symbol}</span>
-                        </span>
-                        <span className="relative max-w-full truncate rounded bg-ink/80 px-0.5 font-mono text-[0.5rem] text-accent">
-                          {price === undefined ? '—' : formatLivePrice(price)}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <PreviewShelf />
               </div>
-              {focus && focusRef && (
+              {FOCUS && FOCUS_REF && (
                 <div className="flex flex-col gap-3 rounded-2xl border border-line bg-elevated/70 p-4">
                   <p className="font-display text-xl font-semibold text-fg">
-                    {focus.name} <span className="font-mono text-base text-accent">({focus.symbol})</span>
+                    {FOCUS.name} <span className="font-mono text-base text-accent">({FOCUS.symbol})</span>
                   </p>
-                  <p className="flex items-baseline justify-between gap-2 text-sm">
-                    <span className="text-faint">Live price</span>
-                    <span className="font-mono text-lg font-semibold text-accent">
-                      {focusLive === undefined ? '—' : formatLivePrice(focusLive)}
-                    </span>
-                  </p>
-                  <p className="flex items-baseline justify-between gap-2 text-xs">
-                    <span className="text-faint">Reference ({focusRef.source})</span>
-                    <span className="font-mono text-muted">{formatLivePrice(focusRef.priceUsdPerKg)}</span>
-                  </p>
-                  <PriceChart
-                    history={priceHistory[PREVIEW_FOCUS] ?? []}
-                    symbol={PREVIEW_FOCUS}
-                    name={focus.name}
-                    vialColor={readableColor(focusRef.vialColor, 'var(--color-accent)')}
-                  />
+                  <FocusLive />
                   <MotionLink href="/exchange" size="md" className="w-full">
-                    Trade {focus.name} in the exchange
+                    Trade {FOCUS.name} in the exchange
                     <ArrowRight aria-hidden="true" size={16} />
                   </MotionLink>
                 </div>

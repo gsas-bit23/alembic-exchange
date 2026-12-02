@@ -2,13 +2,39 @@
 
 A haunted periodic-table paper-trading app for elements and minerals, priced in USD/kg.
 
-Built for [Kiroween](https://kiroween.devpost.com/). The app itself will be built in Kiro (spec-first, with hooks and steering). This repo is only the project stub until that work begins.
+Built for [Kiroween](https://kiroween.devpost.com/) (Costume Contest) in Kiro, spec-first with hooks and steering.
 
-## Status
+The costume is a spectral alchemist's apothecary: midnight navy and potion-violet surfaces, ghostly-cyan, violet and toxic-green glows, drifting fog, bubbling potions, glowing runes and periodic-table tiles that flicker in on scroll.
 
-Project scaffold only. No application code yet — that must be written with Kiro.
+## Pages
 
-Planned stack: Next.js, later deployed on Vercel.
+- `/` — animated landing page (hero, live stats, how it works, features, live exchange preview, FAQ, CTA)
+- `/exchange` — the 118-vial shelf, element drawer and trade form
+- `/portfolio` — holdings, P&L, trade history, account reset
+- `/about` — data sources and attributions
+
+## Stack
+
+Next.js 15 (static export), TypeScript, Tailwind CSS v4, `motion` (motion/react), `@fontsource` (Inter Tight, Inter, Geist Mono), `lucide-react`. Tests: Vitest, Testing Library, fast-check, axe-core (`npm test`).
+
+## Accessibility
+
+### Colour contrast
+
+Every text colour is checked against the page background (`#060a1a`) and against every other surface up to the lightest panel (`#1c1442`). WCAG AA requires at least 4.5:1; the last column is the worst case.
+
+| Colour | Used for | On #060a1a | Lowest |
+|--------|----------|-----------:|-------:|
+| fg `#f1ecff` | Primary body text (moonlight) | 17.06:1 | 14.81:1 AA |
+| muted `#b9b2dc` | Secondary text | 9.82:1 | 8.52:1 AA |
+| faint `#8f88bd` | Captions, corked labels | 6.03:1 | 5.23:1 AA |
+| accent `#22d3ee` | Ghostly cyan: prices, links, focus ring | 10.90:1 | 9.46:1 AA |
+| accent-bright `#67e8f9` | Hover accent | 13.59:1 | 11.80:1 AA |
+| spirit `#c084fc` | Potion violet: simulated-market label | 7.45:1 | 6.47:1 AA |
+| gain `#34d399` | Toxic green: gains | 10.25:1 | 8.89:1 AA |
+| loss `#fb7185` | Losses, errors, warnings | 7.32:1 | 6.35:1 AA |
+
+`src/lib/credits.test.ts` recomputes these ratios from `src/app/globals.css` and fails if this table drifts.
 
 ## Deploy
 

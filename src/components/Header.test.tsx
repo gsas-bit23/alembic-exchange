@@ -65,7 +65,9 @@ describe('Header', () => {
     const header = container.querySelector('header')!;
     expect(header.getAttribute('data-scrolled')).toBe('false');
     expect(header.className).toContain('sticky');
-    expect(header.className).toContain('backdrop-blur-xl');
+    expect(header.className).toContain('glass-blur');
+    // Condensing uses transform only (R6): no layout-triggering padding transition.
+    expect(header.innerHTML).not.toMatch(/transition-\[padding\]/);
   });
 
   it('renders the sound toggle slot when provided', () => {

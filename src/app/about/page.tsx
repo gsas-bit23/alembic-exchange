@@ -1,15 +1,14 @@
-// About / Credits page (Req 7.2, 7.3, 7.5; contrast note per design, Req 6.1).
+// About / Credits page (Req 7.2, 7.3, 7.5). The colour-contrast table lives
+// in README.md under "Accessibility".
 // Server component: all content is derived from bundled data at build time.
 // Sections reveal on scroll via the client <Reveal> primitive.
 import type { Metadata } from 'next';
 import pricesData from '@/data/prices.json';
-import { BACKGROUNDS, BASE_BG } from '@/lib/contrast';
 import {
   CC_BY_4_URL,
   USGS_URL,
   WORLD_BANK_ATTRIBUTION,
   WORLD_BANK_URL,
-  contrastMatrix,
   summarizeSources,
 } from '@/lib/credits';
 import { FEE_RATE, STARTING_PURSE } from '@/lib/ledger';
@@ -35,16 +34,15 @@ export default function AboutPage() {
   const summaries = summarizeSources(records);
   const usgs = summaries.find((s) => s.source === 'USGS Mineral Commodity Summaries 2026');
   const worldBank = summaries.find((s) => s.source === 'World Bank Pink Sheet');
-  const contrast = contrastMatrix();
   const feePercent = (FEE_RATE * 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
 
   return (
     <main className="text-fg">
       <PageHeader
-        eyebrow="Credits, sources & accessibility"
+        eyebrow="Credits & data sources"
         title="About"
         accent="Alembic Exchange"
-        lead="What this market is, where every price comes from, and how the spectral palette stays readable."
+        lead="What this market is and where every price comes from."
       />
       <div className="container-page flex max-w-3xl flex-col gap-6">
         <Reveal as="section" aria-labelledby="about-app" className={SECTION}>
@@ -113,53 +111,6 @@ export default function AboutPage() {
           </div>
         </Reveal>
 
-        <Reveal as="section" aria-labelledby="contrast-heading" id="contrast" className={SECTION}>
-          <h2 id="contrast-heading" className={H2}>
-            Accessibility: colour contrast
-          </h2>
-          <p className="text-muted">
-            Every text colour is checked against the page background ({BASE_BG}) and against every
-            other surface up to the lightest panel ({BACKGROUNDS[BACKGROUNDS.length - 1]}). WCAG AA
-            requires at least 4.5:1; the last column is the worst case.
-          </p>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
-              <caption className="sr-only">
-                Text colour contrast ratios against {BASE_BG} and the lowest across all surfaces
-              </caption>
-              <thead>
-                <tr className="border-b border-line text-faint">
-                  <th scope="col" className="py-2 pr-3 font-medium">
-                    Colour
-                  </th>
-                  <th scope="col" className="py-2 pr-3 font-medium">
-                    Used for
-                  </th>
-                  <th scope="col" className="py-2 pr-3 text-right font-medium">
-                    On {BASE_BG}
-                  </th>
-                  <th scope="col" className="py-2 text-right font-medium">
-                    Lowest
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {contrast.map((row) => (
-                  <tr key={row.token} className="border-b border-line/60">
-                    <th scope="row" className="py-2 pr-3 font-medium whitespace-nowrap" style={{ color: row.hex }}>
-                      {row.token} <span className="font-mono">{row.hex}</span>
-                    </th>
-                    <td className="py-2 pr-3 text-muted">{row.role}</td>
-                    <td className="py-2 pr-3 text-right font-mono text-fg">{row.ratio.toFixed(2)}:1</td>
-                    <td className="py-2 text-right font-mono text-fg">
-                      {row.minRatio.toFixed(2)}:1 {row.minRatio >= 4.5 ? 'AA' : 'below AA'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Reveal>
       </div>
     </main>
   );

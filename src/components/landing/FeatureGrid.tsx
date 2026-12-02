@@ -1,6 +1,7 @@
 'use client';
 // Feature cards (Req R2.4). Each card lifts on hover and a spectral glow
-// follows the pointer (CSS variables --mx/--my set on pointer move).
+// follows the pointer (CSS variables --mx/--my set on pointer move, at most
+// once per animation frame, R6).
 import type { PointerEvent } from 'react';
 import { motion } from 'motion/react';
 import { Accessibility, Activity, Database, Ghost, LineChart, ShieldCheck } from 'lucide-react';
@@ -47,15 +48,26 @@ const FEATURES = [
   },
 ] as const;
 
+const pendingFrame = new WeakMap<HTMLElement, number>();
+
 function trackPointer(e: PointerEvent<HTMLElement>) {
-  const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
-  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+  const el = e.currentTarget;
+  const { clientX, clientY } = e;
+  if (pendingFrame.has(el)) return;
+  pendingFrame.set(
+    el,
+    requestAnimationFrame(() => {
+      pendingFrame.delete(el);
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${clientX - r.left}px`);
+      el.style.setProperty('--my', `${clientY - r.top}px`);
+    }),
+  );
 }
 
 export function FeatureGrid() {
   return (
-    <section aria-labelledby="features-heading" className="container-page py-12 sm:py-20">
+    <section aria-labelledby="features-heading" className="container-page lazy-section py-12 sm:py-20">
       <Reveal className="mx-auto mb-12 flex max-w-2xl flex-col items-center gap-3 text-center">
         <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-spirit">The apothecary</p>
         <h2 id="features-heading" className="font-display text-3xl font-semibold text-fg sm:text-4xl">

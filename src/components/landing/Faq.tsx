@@ -1,8 +1,10 @@
 'use client';
 // FAQ accordion (Req R2.6). Disclosure buttons with aria-expanded /
-// aria-controls; panels animate their height open and closed.
+// aria-controls. Performance (R6): nothing animates height. The panel fades
+// and slides in (opacity/transform) and the items below glide to their new
+// place with position-only layout animations, which motion runs as transforms.
 import { useId, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { Plus } from 'lucide-react';
 import { Reveal, Stagger, StaggerItem } from '../motion/Reveal';
 import { EASE_OUT } from '../motion/easing';
@@ -14,7 +16,9 @@ function FaqItem({ q, a, defaultOpen = false }: { q: string; a: string; defaultO
   const panelId = `${id}-panel`;
   const buttonId = `${id}-button`;
   return (
-    <div
+    <motion.div
+      layout="position"
+      transition={{ layout: { duration: 0.35, ease: EASE_OUT } }}
       className={`rounded-2xl border bg-surface/80 transition-colors duration-300 motion-reduce:transition-none ${
         open ? 'border-line-strong shadow-spirit' : 'border-line hover:border-line-strong'
       }`}
@@ -46,23 +50,22 @@ function FaqItem({ q, a, defaultOpen = false }: { q: string; a: string; defaultO
             role="region"
             aria-labelledby={buttonId}
             key="panel"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
             transition={{ duration: 0.35, ease: EASE_OUT }}
-            className="overflow-hidden"
           >
             <p className="px-5 pb-5 text-sm leading-relaxed text-muted">{a}</p>
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 }
 
 export function Faq() {
   return (
-    <section aria-labelledby="faq-heading" className="container-page py-12 sm:py-20">
+    <section aria-labelledby="faq-heading" className="container-page lazy-section py-12 sm:py-20">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
         <Reveal className="flex flex-col gap-3">
           <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent">Whispered questions</p>
@@ -70,16 +73,18 @@ export function Faq() {
             Frequently asked
           </h2>
           <p className="text-muted">
-            Still curious? The About page lists every data source, licence and contrast check.
+            Still curious? The About page lists every data source and licence.
           </p>
         </Reveal>
-        <Stagger className="flex flex-col gap-3" stagger={0.06}>
-          {FAQ.map((item, i) => (
-            <StaggerItem key={item.q}>
-              <FaqItem q={item.q} a={item.a} defaultOpen={i === 0} />
-            </StaggerItem>
-          ))}
-        </Stagger>
+        <LayoutGroup>
+          <Stagger className="flex flex-col gap-3" stagger={0.06}>
+            {FAQ.map((item, i) => (
+              <StaggerItem key={item.q}>
+                <FaqItem q={item.q} a={item.a} defaultOpen={i === 0} />
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </LayoutGroup>
       </div>
     </section>
   );

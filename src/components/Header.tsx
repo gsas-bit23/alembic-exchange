@@ -3,6 +3,10 @@
 // animated active pill, persistent purse balance "◈ X,XXX.XX" and a slot for
 // the sound toggle. Once the page scrolls past 12px the header condenses and
 // gains a stronger glass background, border and shadow.
+// Performance (R6): condensing is a transform (the bar slides up 6px and its
+// content back down 3px) and the stronger glass is a layer whose opacity
+// fades in, so scrolling never animates layout or paint-heavy properties.
+// The backdrop blur is capped at 8px (glass-blur).
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
@@ -37,22 +41,30 @@ export function Header({ soundToggle }: HeaderProps) {
   const pathname = usePathname();
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
-  useMotionValueEvent(scrollY, 'change', (y) => setScrolled(y > 12));
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    const next = y > 12;
+    if (next !== scrolled) setScrolled(next);
+  });
 
   return (
     <header
       data-scrolled={scrolled ? 'true' : 'false'}
       className={[
-        'sticky top-0 z-30 border-b backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-300 motion-reduce:transition-none',
-        scrolled
-          ? 'border-line bg-ink/85 shadow-[0_10px_40px_-20px_rgb(0_0_0/0.9)]'
-          : 'border-transparent bg-ink/40',
+        'glass-blur sticky top-0 z-30 bg-ink/40 transition-transform duration-300 ease-out motion-reduce:transition-none',
+        scrolled ? '-translate-y-1.5' : 'translate-y-0',
       ].join(' ')}
     >
       <div
+        aria-hidden="true"
         className={[
-          'container-page flex flex-wrap items-center justify-between gap-x-4 gap-y-2 transition-[padding] duration-300 motion-reduce:transition-none',
-          scrolled ? 'py-2' : 'py-3.5',
+          'pointer-events-none absolute inset-0 border-b border-line bg-ink/80 shadow-[0_10px_40px_-20px_rgb(0_0_0/0.9)] transition-opacity duration-300 motion-reduce:transition-none',
+          scrolled ? 'opacity-100' : 'opacity-0',
+        ].join(' ')}
+      />
+      <div
+        className={[
+          'container-page relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3.5 transition-transform duration-300 ease-out motion-reduce:transition-none',
+          scrolled ? 'translate-y-0.75' : 'translate-y-0',
         ].join(' ')}
       >
         <Link

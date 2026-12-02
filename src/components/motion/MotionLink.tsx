@@ -14,7 +14,7 @@ const BASE =
 
 const VARIANTS = {
   primary: 'bg-accent text-on-accent shadow-accent hover:bg-accent-bright hover:shadow-[0_14px_50px_-8px_rgb(34_211_238/0.7)]',
-  secondary: 'border border-line-strong bg-raised/70 text-fg backdrop-blur hover:border-spirit/60 hover:shadow-spirit',
+  secondary: 'glass-blur border border-line-strong bg-raised/80 text-fg hover:border-spirit/60 hover:shadow-spirit',
 } as const;
 
 const SIZES = {

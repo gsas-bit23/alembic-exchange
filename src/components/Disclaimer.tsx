@@ -24,7 +24,6 @@ const COLUMNS = [
     links: [
       { href: '/about', label: 'About & credits' },
       { href: '/about#credits', label: 'Data sources' },
-      { href: '/about#contrast', label: 'Accessibility' },
     ],
   },
 ] as const;

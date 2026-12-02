@@ -6,6 +6,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { useAccount } from './providers/AccountProvider';
+import { useModalOpenFlag } from './motion/useModalOpenFlag';
 import { STARTING_PURSE } from '@/lib/ledger';
 import { formatPurse } from '@/lib/format';
 
@@ -15,6 +16,8 @@ const FOCUS =
 export function ResetAccountButton() {
   const { reset } = useAccount();
   const [open, setOpen] = useState(false);
+  // Pause page animations behind the blurred backdrop (R6).
+  useModalOpenFlag(open);
   const titleId = useId();
   const descId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);

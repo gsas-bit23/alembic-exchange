@@ -1,9 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import pricesData from '@/data/prices.json';
-import { TEXT_PALETTE, summarizeSources } from '@/lib/credits';
+import { summarizeSources } from '@/lib/credits';
 import type { PriceRecord } from '@/lib/types';
 import AboutPage, { metadata } from './page';
 
@@ -46,11 +44,10 @@ describe('About / Credits page (Req 7.2, 7.3, 7.5)', () => {
     }
   });
 
-  it('lists a contrast ratio of at least 4.5:1 for every text colour', () => {
+  it('no longer shows the colour-contrast table (moved to README.md)', () => {
     render(<AboutPage />);
-    const rows = screen.getAllByRole('row').slice(1);
-    expect(rows).toHaveLength(TEXT_PALETTE.length);
-    for (const row of rows) expect(row.textContent).toMatch(/:1 AA$/);
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.queryByRole('heading', { name: /colour contrast/i })).toBeNull();
   });
 });
 
@@ -65,11 +62,4 @@ describe('credits helpers', () => {
     }
   });
 
-  it('TEXT_PALETTE mirrors the colour tokens in globals.css', () => {
-    // jsdom environment: import.meta.url is not a file: URL, so resolve from the repo root.
-    const css = readFileSync(resolve(process.cwd(), 'src/app/globals.css'), 'utf8');
-    for (const { token, hex } of TEXT_PALETTE) {
-      expect(css).toMatch(new RegExp(`--color-${token}:\\s*${hex};`, 'i'));
-    }
-  });
 });
