@@ -14,6 +14,8 @@ import { EASE_OUT } from '../motion/easing';
 import { MotionLink } from '../motion/MotionLink';
 import { SpectralBackdrop } from '../motion/SpectralBackdrop';
 import { usePauseOffscreen } from '../motion/usePauseOffscreen';
+import { VialContents } from '../VialContents';
+import { VIAL_APPEARANCES } from '@/lib/vialAppearance';
 import { HERO_SYMBOLS, LANDING_FACTS } from './landingData';
 import elementsData from '@/data/elements.json';
 import type { ElementInfo } from '@/lib/types';
@@ -46,25 +48,11 @@ const HeroVials = memo(function HeroVials() {
             style={{ animationDelay: `${i * -1.1}s`, ['--tilt' as string]: TILTS[i] }}
           >
             <div
-              className="relative flex h-36 w-12 flex-col items-center justify-end overflow-hidden rounded-t-lg rounded-b-[1.75rem] border border-line-strong bg-glass sm:h-48 sm:w-16"
+              className="group relative flex h-36 w-12 flex-col items-center justify-end overflow-hidden rounded-t-lg rounded-b-[1.75rem] border border-line-strong bg-glass sm:h-48 sm:w-16"
               style={{ boxShadow: `0 0 40px -6px ${el.vialColor}aa, inset 0 0 20px -8px ${el.vialColor}` }}
             >
               <span aria-hidden="true" className="absolute -top-px left-1/2 h-2 w-3/4 -translate-x-1/2 rounded-b bg-line-strong" />
-              <span
-                aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-3/5 overflow-hidden opacity-80"
-                style={{
-                  backgroundColor: el.vialColor,
-                  backgroundImage: 'linear-gradient(180deg, rgb(255 255 255 / 0.28), transparent 50%)',
-                }}
-              >
-                <span className="absolute inset-x-0 top-0 h-1.5 animate-liquid bg-fg/40 motion-reduce:animate-none" />
-                <span className="absolute bottom-1 left-1/4 size-1.5 animate-bubble rounded-full bg-fg/70 motion-reduce:hidden" />
-                <span
-                  className="absolute bottom-1 left-2/3 size-1 animate-bubble rounded-full bg-fg/70 motion-reduce:hidden"
-                  style={{ animationDelay: '1.6s' }}
-                />
-              </span>
+              <VialContents appearance={VIAL_APPEARANCES[symbol]} seed={el.number} size="hero" />
               <span className="relative mb-3 rounded bg-ink/75 px-1.5 font-display text-lg font-semibold text-fg">
                 {symbol}
               </span>

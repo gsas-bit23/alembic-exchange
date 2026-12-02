@@ -6,6 +6,8 @@
 import { useAccount } from './providers/AccountProvider';
 import { useMarket } from './providers/MarketProvider';
 import { formatPnl } from './PortfolioSummary';
+import { MiniVial } from './MiniVial';
+import { usePauseOffscreen } from './motion/usePauseOffscreen';
 import { unrealisedPnl } from '@/lib/ledger';
 import { formatLivePrice, formatPurse } from '@/lib/format';
 
@@ -49,6 +51,8 @@ const TD = 'px-4 py-3 tabular-nums';
 export function PortfolioTable() {
   const { portfolio, hydrated } = useAccount();
   const { livePrice, elements, referencePrices } = useMarket();
+  // Pause the thumbnails' contents animations while the table is off screen.
+  const sceneRef = usePauseOffscreen<HTMLDivElement>();
 
   if (!hydrated) {
     return (
@@ -72,8 +76,10 @@ export function PortfolioTable() {
   let invested = 0;
   let current = 0;
   const rows = portfolio.map((item) => {
+    const info = elements.find((e) => e.symbol === item.symbol);
+    const number = info?.number ?? 0;
     const name =
-      elements.find((e) => e.symbol === item.symbol)?.name ??
+      info?.name ??
       referencePrices[item.symbol]?.name ??
       item.symbol;
     const price = livePrice(item.symbol);
@@ -83,12 +89,12 @@ export function PortfolioTable() {
       current += item.qtyKg * price;
       pnl = unrealisedPnl(item, price);
     }
-    return { item, name, price, pnl };
+    return { item, name, number, price, pnl };
   });
   const total = formatPnl(current - invested);
 
   return (
-    <div className="card-glass overflow-x-auto rounded-2xl">
+    <div ref={sceneRef} className="card-glass overflow-x-auto rounded-2xl">
       <table className="w-full min-w-[44rem] text-left font-mono text-sm text-fg">
         <caption className="px-4 pt-4 pb-1 text-left font-display text-lg font-semibold text-fg">
           Holdings
@@ -105,7 +111,7 @@ export function PortfolioTable() {
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ item, name, price, pnl }) => {
+          {rows.map(({ item, name, number, price, pnl }) => {
             const pnlText = pnl === null ? { text: '—', tone: 'flat' as Tone } : formatPnl(pnl);
             const pct = formatPercent(
               price === undefined ? null : pnlPercent(price, item.avgCostPerKg),
@@ -113,11 +119,14 @@ export function PortfolioTable() {
             return (
               <tr
                 key={item.symbol}
-                className="border-b border-line/60 transition-colors duration-200 last:border-b-0 hover:bg-raised/40 motion-reduce:transition-none"
+                className="group border-b border-line/60 transition-colors duration-200 last:border-b-0 hover:bg-raised/40 motion-reduce:transition-none"
                 data-testid={`holding-${item.symbol}`}
               >
                 <th scope="row" className={`${TD} font-display font-medium`}>
-                  {name}
+                  <span className="inline-flex items-center gap-2.5">
+                    <MiniVial symbol={item.symbol} number={number} />
+                    {name}
+                  </span>
                 </th>
                 <td className={`${TD} font-mono text-accent`}>{item.symbol}</td>
                 <td className={`${TD} text-right`} data-col="qty">

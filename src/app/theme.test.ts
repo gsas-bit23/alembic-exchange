@@ -171,6 +171,8 @@ describe('performance (R6)', () => {
   it('pauses off-screen scenes and the page behind modals', () => {
     expect(css).toMatch(/\[data-offscreen\] \*[\s\S]*?animation-play-state:\s*paused/);
     expect(css).toMatch(/html\[data-modal-open\][\s\S]*?animation-play-state:\s*paused/);
+    // The header's animated logo sits outside <main>; it must pause too.
+    expect(css).toMatch(/html\[data-modal-open\] header \*/);
   });
 
   it('drops extra particles on small screens and low-power devices', () => {

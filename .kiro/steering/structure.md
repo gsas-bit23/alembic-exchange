@@ -23,6 +23,9 @@ alembic-exchange/
 │   │   ├── portfolio/page.tsx    # → PortfolioClient (holdings, trade history, reset)
 │   │   ├── about/page.tsx        # Credits, data sources, disclaimers
 │   │   ├── not-found.tsx         # 404 ("This vial has evaporated")
+│   │   ├── icon.svg, icon1.png,  # Favicon (SVG + 32px PNG fallback), apple-icon (180px),
+│   │   │   apple-icon.png,       #   OG card + alt text. Generated: do not edit by hand,
+│   │   │   opengraph-image.*     #   run `node scripts/generate-brand-assets.mjs`
 │   │   └── theme.test.ts         # Palette, no-brown, animations, fonts
 │   ├── components/
 │   │   ├── providers/
@@ -35,6 +38,9 @@ alembic-exchange/
 │   │   ├── landing/              # Hero, LiveStatsStrip, HowItWorks, FeatureGrid,
 │   │   │                         #   ExchangePreview, Faq, FinalCta, landingData.ts,
 │   │   │                         #   BelowFold.tsx (code-split below-fold sections)
+│   │   ├── RuneSigil.tsx         # Rune Sigil logo (inline SVG; animated ring in header)
+│   │   ├── VialContents.tsx      # Realistic per-element vial contents (all vial contexts)
+│   │   ├── MiniVial.tsx          # Portfolio row thumbnail
 │   │   ├── PageHeader.tsx        # Inner-page header band (eyebrow, gradient h1, lead)
 │   │   ├── Header.tsx            # Sticky glass nav + active pill + purse balance
 │   │   ├── ExchangeClient.tsx    # /exchange client shell (grid, drawer, summary)
@@ -68,6 +74,8 @@ alembic-exchange/
 │   │   ├── format.ts             # Gold_Crown / kg / timestamp formatting
 │   │   ├── contrast.ts           # WCAG contrast maths, BASE_BG, BACKGROUNDS
 │   │   ├── credits.ts            # Attribution text, source summaries, contrast matrix (README table)
+│   │   ├── runeSigil.ts          # Logo geometry (3 levels of detail) + standalone SVG
+│   │   ├── vialAppearance.ts     # Appearance map: state, colours, effects for all 39 vials
 │   │   ├── ambientAudio.ts       # Web Audio drone, volume cap 0.5
 │   │   └── *.test.ts             # Colocated unit, *.property.test.ts, *.smoke.test.ts
 │   ├── data/
@@ -76,6 +84,7 @@ alembic-exchange/
 │   │                             #   tradable, corkReason, vialColor
 │   ├── types/global.d.ts         # `*.css` module declaration
 │   └── a11y*.test.ts[x]          # axe, contrast and reduced-motion suites
+├── scripts/generate-brand-assets.mjs  # Renders brand files from runeSigil.ts (headless Chrome)
 ├── eslint.config.mjs             # ESLint 9 flat config (FlatCompat via @eslint/eslintrc)
 ├── next.config.ts                # output: 'export'
 ├── postcss.config.mjs            # @tailwindcss/postcss (no tailwind.config.ts in v4)

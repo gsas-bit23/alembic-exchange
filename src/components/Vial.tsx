@@ -1,7 +1,8 @@
 'use client';
 
 // A single periodic-table cell rendered as a glass vial (Req 1.2–1.5).
-// Tradable: coloured potion fill, rising bubbles, spectral flicker glow (an
+// Tradable: the element's real substance (VialContents: gold shimmer, copper
+// swirl, lithium fizz …, sloshing on hover), spectral flicker glow (an
 // opacity-only ::after layer, see `vial-glow` in globals.css), live
 // price, hover lift. Corked: dimmed glass, sealed stopper, no liquid, tooltip with the cork reason
 // on hover or focus. Keyboard roving focus (arrow keys, Home/End, Enter/Space)
@@ -10,6 +11,8 @@
 import { memo, useId, useState, type CSSProperties, type KeyboardEvent, type Ref } from 'react';
 import type { ElementInfo } from '@/lib/types';
 import { formatLivePrice } from '@/lib/format';
+import { appearanceFor } from '@/lib/vialAppearance';
+import { VialContents } from './VialContents';
 
 export interface VialProps {
   element: ElementInfo;
@@ -43,6 +46,7 @@ function VialImpl({
   const [dismissed, setDismissed] = useState(false);
 
   const tradable = element.tradable;
+  const appearance = tradable ? appearanceFor(element.symbol) : undefined;
   const priceText = livePrice === undefined ? '◈ — / kg' : formatLivePrice(livePrice);
   const openable = tradable && onOpen !== undefined;
   const showTooltip = !tradable && (hovered || hasFocus) && !dismissed;
@@ -100,22 +104,16 @@ function VialImpl({
       onKeyDown={handleKeyDown}
     >
       {tradable ? (
-        <span
-          aria-hidden="true"
-          data-liquid=""
-          className="vial-liquid pointer-events-none absolute inset-x-0 bottom-0 h-3/5 overflow-hidden rounded-b-xl opacity-70"
-          style={{
-            backgroundColor: element.vialColor,
-            backgroundImage: 'linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 45%)',
-          }}
-        >
-          <span className="absolute inset-x-0 top-0 h-1 animate-liquid bg-fg/30 motion-reduce:animate-none" />
-          <span className="absolute bottom-0 left-1/4 size-1 animate-bubble rounded-full bg-fg/60 motion-reduce:hidden" />
+        appearance ? (
+          <VialContents appearance={appearance} seed={element.number} size="cell" className="rounded-b-xl" />
+        ) : (
           <span
-            className="absolute bottom-0 left-2/3 size-1 animate-bubble rounded-full bg-fg/60 motion-reduce:hidden"
-            style={{ animationDelay: '1.4s' }}
+            aria-hidden="true"
+            data-liquid=""
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 overflow-hidden rounded-b-xl opacity-70"
+            style={{ backgroundColor: element.vialColor }}
           />
-        </span>
+        )
       ) : (
         <span
           aria-hidden="true"

@@ -37,3 +37,15 @@
   - [x] 11.5 Transform-only header condense and FAQ; `lazy-section` + code-split below-fold sections
   - [x] 11.6 Tests: `motion/perf.test.tsx`, performance block in `theme.test.ts`, async landing tests
   - _Requirements: R6.1–R6.7_
+- [x] 12. Rune Sigil logo (R7)
+  - [x] 12.1 Shared geometry in `src/lib/runeSigil.ts` (simple / compact / detailed) and `RuneSigil` component
+  - [x] 12.2 Header (animated ring + glow layers) and footer; `sigil-spin` / `sigil-pulse` keyframes
+  - [x] 12.3 `scripts/generate-brand-assets.mjs`: icon.svg, icon1.png, apple-icon.png, opengraph-image.png + alt
+  - [x] 12.4 Tests: `RuneSigil.test.tsx`
+  - _Requirements: R7.1–R7.4_
+- [x] 13. Realistic vial contents (R8)
+  - [x] 13.1 Appearance map for all 39 tradable elements (`src/lib/vialAppearance.ts`)
+  - [x] 13.2 `VialContents` renderer + 16 `fx-*` keyframes; wired into Vial, Hero, ExchangePreview, FlickerTiles, MiniVial (portfolio)
+  - [x] 13.3 Off-screen pause for shelf and portfolio; header/footer pause behind modals (regression found by profiling)
+  - [x] 13.4 Tests: `VialContents.test.tsx`; contrast audit over appearance colours
+  - _Requirements: R8.1–R8.4_

@@ -1,5 +1,5 @@
 'use client';
-// Sticky glass site header (Req 3.2, 7.5, R3.6): brand, main navigation with an
+// Sticky glass site header (Req 3.2, 7.5, R3.6): Rune Sigil logo + wordmark, main navigation with an
 // animated active pill, persistent purse balance "◈ X,XXX.XX" and a slot for
 // the sound toggle. Once the page scrolls past 12px the header condenses and
 // gains a stronger glass background, border and shadow.
@@ -11,7 +11,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { motion, useMotionValueEvent, useScroll } from 'motion/react';
-import { FlaskConical } from 'lucide-react';
+import { RuneSigil } from './RuneSigil';
 import { useAccount } from './providers/AccountProvider';
 import { formatPurse } from '@/lib/format';
 
@@ -71,12 +71,7 @@ export function Header({ soundToggle }: HeaderProps) {
           href="/"
           className={`group inline-flex items-center gap-2.5 rounded-lg font-display text-lg font-semibold tracking-tight text-fg ${FOCUS_RING}`}
         >
-          <span
-            aria-hidden="true"
-            className="relative grid size-8 place-items-center rounded-lg border border-line-strong bg-surface text-accent shadow-[0_0_20px_-4px_rgb(34_211_238/0.6)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 motion-reduce:transition-none"
-          >
-            <FlaskConical size={17} strokeWidth={1.9} />
-          </span>
+          <RuneSigil size={34} animated className="transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none" />
           Alembic Exchange
         </Link>
 

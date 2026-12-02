@@ -13,6 +13,7 @@ import { buildGridRows, isGridNavKey, nextGridIndex } from '@/lib/gridLayout';
 import { Vial } from './Vial';
 import { SimulatedMarketLabel } from './SimulatedMarketLabel';
 import { useMarket } from './providers/MarketProvider';
+import { usePauseOffscreen } from './motion/usePauseOffscreen';
 
 export interface VialGridProps {
   elements: readonly ElementInfo[];
@@ -119,8 +120,10 @@ export interface MarketVialGridProps {
 /** VialGrid wired to MarketProvider, with the simulated-market label (Req 2.5). */
 export function MarketVialGrid({ onOpen }: MarketVialGridProps) {
   const { elements, livePrice, tradingEnabled } = useMarket();
+  // Pause every vial's contents animation while the shelf is off screen (R6).
+  const sceneRef = usePauseOffscreen<HTMLElement>();
   return (
-    <section aria-label="Vial shelf" className="card-glass w-full overflow-x-auto rounded-2xl p-3 sm:p-4">
+    <section ref={sceneRef} aria-label="Vial shelf" className="card-glass w-full overflow-x-auto rounded-2xl p-3 sm:p-4">
       <SimulatedMarketLabel className="mb-3 block text-center" />
       <VialGrid
         elements={elements}

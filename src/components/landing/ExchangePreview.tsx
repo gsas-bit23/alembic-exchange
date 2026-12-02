@@ -18,6 +18,8 @@ import { FlickerTiles } from '../motion/FlickerTiles';
 import { MotionLink } from '../motion/MotionLink';
 import { Reveal } from '../motion/Reveal';
 import { usePauseOffscreen } from '../motion/usePauseOffscreen';
+import { VialContents } from '../VialContents';
+import { VIAL_APPEARANCES } from '@/lib/vialAppearance';
 import { formatLivePrice } from '@/lib/format';
 import { readableColor } from '@/lib/contrast';
 import elementsData from '@/data/elements.json';
@@ -79,16 +81,12 @@ const PreviewShelf = memo(function PreviewShelf() {
         return (
           <li
             key={el.symbol}
-            className={`vial-glow relative flex aspect-[3/4] flex-col items-center justify-between rounded-t-md rounded-b-xl border p-1 motion-reduce:glow-static ${
+            className={`vial-glow group relative flex aspect-[3/4] flex-col items-center justify-between rounded-t-md rounded-b-xl border p-1 motion-reduce:glow-static ${
               active ? 'border-accent' : 'border-line-strong'
             } bg-glass`}
             style={{ ['--vial-glow' as string]: `${el.vialColor}88` }}
           >
-            <span
-              aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-3/5 rounded-b-xl opacity-70"
-              style={{ backgroundColor: el.vialColor }}
-            />
+            <VialContents appearance={VIAL_APPEARANCES[el.symbol]} seed={el.number} size="preview" className="rounded-b-xl" />
             <span aria-hidden="true" className="relative self-start rounded bg-ink/80 px-0.5 font-mono text-[0.55rem] text-muted">
               {el.number}
             </span>
@@ -166,7 +164,7 @@ export function ExchangePreview() {
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-faint">
             Every vial you can trade
           </p>
-          <FlickerTiles tiles={TILE_BAND} size="sm" className="max-w-4xl" />
+          <FlickerTiles tiles={TILE_BAND} size="sm" className="max-w-4xl" appearances={VIAL_APPEARANCES} />
         </div>
       </div>
     </section>

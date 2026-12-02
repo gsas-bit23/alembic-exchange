@@ -3,13 +3,14 @@
 // Tokens are parsed from src/app/globals.css; ratios use src/lib/contrast.ts.
 // Translucent layers (bg-ink/80, bg-glass, bg-loss/15, card-glass …) are
 // alpha-composited onto what sits beneath them. The vial flicker animates the
-// glow (box-shadow) only, so vial text is checked at full opacity.
+// glow layer's opacity only, so vial text is checked at full opacity, over
+// every colour the vial's contents can show (src/lib/vialAppearance.ts).
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from '@/lib/contrast';
-import pricesData from '@/data/prices.json';
+import { VIAL_APPEARANCES } from '@/lib/vialAppearance';
 
 const SRC = fileURLToPath(new URL('.', import.meta.url));
 const css = readFileSync(join(SRC, 'app/globals.css'), 'utf8');
@@ -105,25 +106,26 @@ const PAIRS: Pair[] = [
   { where: 'PriceChart axis frame', fg: t('faint'), bg: over(ink, 0.6, surface), min: 3 },
 ];
 
-/** Text on chips over each tradable element's potion: exchange shelf, preview and hero vials. */
+/**
+ * Text on chips over each tradable element's contents (R8): exchange shelf,
+ * preview, hero and tile labels. The contents are opaque substance colours
+ * from the appearance map, and sheen / shimmer / glints flash white, so every
+ * chip is checked over the deep, base and highlight colours, white, and the
+ * element's vialColor.
+ */
 function vialPairs(): Pair[] {
   const out: Pair[] = [];
-  for (const { symbol, vialColor } of pricesData as { symbol: string; vialColor: string }[]) {
-    const color = vialColor.toLowerCase();
-    // Shelf / preview: liquid at 70% over the glass cell; hero: 80%.
-    const shelfLiquid = over(color, 0.7, glassOverSurface);
-    const heroLiquid = over(color, 0.8, glassOverInk);
-    // The liquid carries a white highlight at the top (up to 28%); check the brightest band too.
-    const highlight = over('#ffffff', 0.28, heroLiquid);
+  for (const [symbol, a] of Object.entries(VIAL_APPEARANCES)) {
+    const unders = [a.deep, a.base, a.highlight, a.accent, '#ffffff', glassOverSurface];
     const layers = [
-      { label: 'atomic number', fg: t('muted'), chip: 0.8, under: [glassOverSurface, shelfLiquid] },
-      { label: 'symbol', fg, chip: 0.7, under: [glassOverSurface, shelfLiquid] },
-      { label: 'live price', fg: t('accent'), chip: 0.8, under: [glassOverSurface, shelfLiquid] },
-      { label: 'hero symbol', fg, chip: 0.75, under: [heroLiquid, highlight] },
+      { label: 'atomic number', fg: t('muted'), chip: 0.8 },
+      { label: 'symbol', fg, chip: 0.7 },
+      { label: 'live price', fg: t('accent'), chip: 0.8 },
+      { label: 'hero symbol', fg, chip: 0.75 },
     ];
-    for (const { label, fg: text, chip, under } of layers) {
-      for (const u of under) {
-        out.push({ where: `Vial ${symbol} ${label}`, fg: text, bg: over(ink, chip, u), min: 4.5 });
+    for (const { label, fg: text, chip } of layers) {
+      for (const u of unders) {
+        out.push({ where: `Vial ${symbol} ${label} over ${u}`, fg: text, bg: over(ink, chip, u.toLowerCase()), min: 4.5 });
       }
     }
   }

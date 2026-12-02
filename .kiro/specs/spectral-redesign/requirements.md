@@ -86,3 +86,21 @@ Owner feedback: the dark brown + yellow candlelit theme is unpleasant to look at
 5. A live price tick SHALL re-render only the components that display changed live data.
 6. Below-the-fold landing sections SHALL be lazily rendered and code-split while remaining in the static HTML.
 7. No visual element or feature SHALL be removed to achieve R6.1–R6.6.
+
+### Requirement R7: Rune Sigil logo
+
+#### Acceptance Criteria
+
+1. THE App SHALL use a Rune Sigil logo: the alchemical gold sign (circle, centre dot, radiating rays) inside a thin glowing ring of rune marks, in ghostly cyan #22D3EE with a potion violet #C084FC gradient and glow; no gold or yellow.
+2. THE logo SHALL be a hand-built inline SVG component, crisp from 16px to 256px, with simplified geometry at small sizes.
+3. THE header SHALL show it beside the wordmark with a slow ring rotation and soft glow pulse (transform/opacity only), stopped under reduced motion; the footer SHALL show it static.
+4. THE logo SHALL be the favicon (`app/icon.svg` plus a PNG fallback), the apple-icon, and part of the Open Graph image.
+
+### Requirement R8: Realistic vial contents
+
+#### Acceptance Criteria
+
+1. EVERY tradable vial (exchange shelf, hero, exchange preview, flicker tiles, portfolio) SHALL show its element's real substance, driven by one appearance map (state, colours, effects) covering all tradable elements.
+2. Contents SHALL include motion touches (bubbles/fizz, sparks, vapour, glints, shimmer, sheen, swirl), with liquids sloshing and solids settling on hover.
+3. Contents SHALL follow R6: CSS only, transform/opacity keyframes, no blur, paused off screen and behind modals, fewer particles on phones and low-power devices, and no particles or motion under reduced motion.
+4. Vial labels SHALL keep ≥ 4.5:1 contrast over every colour the contents can show.

@@ -8,6 +8,8 @@
 // their first keyframe. Memoised, so market ticks never re-render the band.
 // Reduced motion: tiles render fully lit with no flicker (globals.css).
 import { memo, useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { VialAppearance } from '@/lib/vialAppearance';
+import { VialContents } from '../VialContents';
 
 export interface FlickerTile {
   number: number;
@@ -22,9 +24,11 @@ export interface FlickerTilesProps {
   className?: string;
   /** Size preset. */
   size?: 'sm' | 'md';
+  /** Optional substance swatches keyed by symbol (static, no animation). */
+  appearances?: Readonly<Record<string, VialAppearance>>;
 }
 
-function FlickerTilesImpl({ tiles, className, size = 'md' }: FlickerTilesProps) {
+function FlickerTilesImpl({ tiles, className, size = 'md', appearances }: FlickerTilesProps) {
   const ref = useRef<HTMLUListElement>(null);
   const [lit, setLit] = useState(false);
 
@@ -67,10 +71,18 @@ function FlickerTilesImpl({ tiles, className, size = 'md' }: FlickerTilesProps) 
             } as CSSProperties
           }
         >
+          {/* A static swatch of the real substance along the tile's base. */}
+          {appearances?.[t.symbol] && (
+            <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[30%] overflow-hidden rounded-b-xl opacity-80">
+              <VialContents appearance={appearances[t.symbol]} seed={t.number} size="tile" className="!h-full" />
+            </span>
+          )}
           <span aria-hidden="true" className="absolute top-1 left-1.5 font-mono text-[0.6rem] font-normal text-muted">
             {t.number}
           </span>
-          <span aria-hidden="true">{t.symbol}</span>
+          <span aria-hidden="true" className="relative rounded bg-ink/70 px-0.5">
+            {t.symbol}
+          </span>
           <span className="sr-only">{t.name}</span>
         </li>
       ))}
