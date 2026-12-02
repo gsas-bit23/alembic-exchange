@@ -5,48 +5,91 @@
 ```
 alembic-exchange/
 ├── .kiro/
-│   ├── hooks/                    # Kiro agent hooks (see below)
-│   ├── specs/alembic-exchange/  # Spec documents (requirements, design, tasks)
-│   └── steering/                # These files
+│   ├── hooks/                    # Agent hooks: accessibility-reminder, lint-on-save,
+│   │                             #   prices-source-sync, test-on-save (.json)
+│   ├── specs/alembic-exchange/   # Spec documents (requirements, design, tasks)
+│   └── steering/                 # These files
 ├── src/
-│   ├── app/                      # Next.js App Router
-│   │   ├── layout.tsx            # Root layout: theme, fonts, Disclaimer, sound toggle
-│   │   ├── page.tsx              # Home: vial grid + portfolio summary
-│   │   ├── portfolio/page.tsx    # Portfolio & trade history
-│   │   └── about/page.tsx        # Credits, data sources, disclaimers
+│   ├── app/                      # Next.js App Router (static export)
+│   │   ├── layout.tsx            # Root layout: fonts, Providers, Header, SoundToggle,
+│   │   │                         #   StorageWarningBanner, prices error, Disclaimer
+│   │   ├── fonts.ts              # next/font/google: Cinzel + Inter CSS variables
+│   │   ├── globals.css           # Tailwind v4 import, @theme tokens, keyframes,
+│   │   │                         #   reduced-motion block
+│   │   ├── page.tsx              # Home → HomeClient (vial grid + portfolio summary)
+│   │   ├── portfolio/page.tsx    # → PortfolioClient (holdings, trade history, reset)
+│   │   ├── about/page.tsx        # Credits, data sources, disclaimers, contrast table
+│   │   └── theme.test.ts
 │   ├── components/
+│   │   ├── providers/
+│   │   │   ├── Providers.tsx     # Composes MarketProvider + AccountProvider
+│   │   │   ├── MarketProvider.tsx  # Spirit_Tick session: seeded PRNG, live prices, history
+│   │   │   └── AccountProvider.tsx # Purse/portfolio/history state + localStorage sync
+│   │   ├── Header.tsx            # Nav + purse balance
+│   │   ├── HomeClient.tsx        # Home page client shell (grid, drawer, summary)
 │   │   ├── VialGrid.tsx          # 118-cell grid, role="grid"
+│   │   ├── VialGridSkeleton.tsx  # Loading skeleton
 │   │   ├── Vial.tsx              # Single vial, role="gridcell"
 │   │   ├── ElementDrawer.tsx     # Detail panel, role="dialog"
-│   │   ├── PriceChart.tsx        # SVG line chart
-│   │   ├── TradeForm.tsx         # Buy/sell quantity + confirm
+│   │   ├── PriceChart.tsx        # Inline SVG line chart
+│   │   ├── TradeForm.tsx         # Buy/sell quantity + fee preview + confirm
+│   │   ├── SimulatedMarketLabel.tsx
+│   │   ├── PortfolioClient.tsx   # Portfolio page client shell
+│   │   ├── PortfolioSummary.tsx
 │   │   ├── PortfolioTable.tsx
-│   │   ├── TradeHistory.tsx
-│   │   ├── SoundToggle.tsx       # Web Audio ambient loop, off by default
-│   │   └── Disclaimer.tsx        # Persistent footer disclaimer
+│   │   ├── TradeHistory.tsx      # Reverse-chronological log + element filter
+│   │   ├── ResetAccountButton.tsx  # Confirm dialog before reset
+│   │   ├── StorageWarningBanner.tsx
+│   │   ├── PricesErrorState.tsx  # Shown when prices.json is invalid; trading disabled
+│   │   ├── SoundToggle.tsx       # Web Audio ambient drone, off by default
+│   │   ├── Disclaimer.tsx        # Persistent footer disclaimer
+│   │   └── __tests__/            # Vial.test.tsx
 │   ├── lib/
-│   │   ├── spiritTick.ts         # Seeded random-walk price engine
-│   │   ├── purse.ts              # Purse + Portfolio + Trade_History logic
-│   │   ├── storage.ts            # localStorage read/write, namespaced keys
-│   │   ├── format.ts             # Gold_Crown / kg formatting
-│   │   └── types.ts
-│   └── data/
-│       ├── prices.json           # Reference_Price, source, as-of date per element
-│       └── elements.json         # 118 elements: name, symbol, number, uses, group/period
-├── public/                        # favicon, ambient audio (if any)
-├── tailwind.config.ts
-├── vitest.config.ts
+│   │   ├── types.ts              # Shared data types + PRICE_SOURCES
+│   │   ├── spiritTick.ts         # Seeded PRNG, multiplier random walk + clamp, livePrice
+│   │   ├── marketEngine.ts       # Tick scheduling (15–60 s), price history cap
+│   │   ├── ledger.ts             # Buy/sell/validate, average cost, P&L, FEE_RATE, STARTING_PURSE
+│   │   ├── storage.ts            # localStorage load/save/reset (single versioned key)
+│   │   ├── tradeHistory.ts       # Sorting + filtering of trade records
+│   │   ├── pricesData.ts         # prices.json validator (parsePriceRecords)
+│   │   ├── gridLayout.ts         # Periodic-table positions + arrow-key navigation
+│   │   ├── chartScale.ts         # Price chart scaling helpers
+│   │   ├── format.ts             # Gold_Crown / kg / timestamp formatting
+│   │   ├── contrast.ts           # WCAG contrast maths, NIGHT_BG
+│   │   ├── credits.ts            # Attribution text, source summaries, contrast matrix
+│   │   ├── ambientAudio.ts       # Web Audio drone, volume cap 0.5
+│   │   └── *.test.ts             # Colocated unit, *.property.test.ts, *.smoke.test.ts
+│   ├── data/
+│   │   ├── prices.json           # Reference_Price, source, as-of date, kind per tradable entry
+│   │   └── elements.json         # 118 elements: number, symbol, name, group, period, uses,
+│   │                             #   tradable, corkReason, vialColor
+│   ├── types/global.d.ts         # `*.css` module declaration
+│   └── a11y*.test.ts[x]          # axe, contrast and reduced-motion suites
+├── eslint.config.mjs             # ESLint 9 flat config (.eslintrc.json is stale, unused)
+├── next.config.ts                # output: 'export'
+├── postcss.config.mjs            # @tailwindcss/postcss (no tailwind.config.ts in v4)
+├── tsconfig.json                 # strict, `@/` → src/
+├── vitest.config.ts              # jsdom, globals, src/**/*.test.{ts,tsx}
 ├── vercel.json
 └── README.md
 ```
 
+There is no `public/` directory; favicon/audio assets are not used.
+
 ## Conventions for Adding/Updating Elements
 
-- To add a tradable element: append an entry to `prices.json` with keys `symbol`, `name`, `priceUsdPerKg`, `source`, `asOf`, and `vialColor` (hex). The matching element in `elements.json` gains `"tradable": true`.
+- To add a tradable element: append an entry to `prices.json` with keys `symbol`, `name`, `priceUsdPerKg` (positive number), `source`, `asOf`, `vialColor` (hex) and `kind`. The matching element in `elements.json` gains `"tradable": true` and the same `vialColor`.
+  - `source` must be exactly one of `PRICE_SOURCES`: `"USGS Mineral Commodity Summaries 2026"` or `"World Bank Pink Sheet"`.
+  - `kind` is `"element"` or `"mineral"` (minerals occupy their dominant element's cell, e.g. Si = Quartz).
+  - `parsePriceRecords` in `src/lib/pricesData.ts` rejects missing fields, unknown sources, bad `kind` and duplicate symbols; a rejected file disables trading.
 - To cork a vial: remove from `prices.json` and set `"tradable": false` plus a `"corkReason"` in `elements.json`.
 - Keep 25–40 tradable vials at any time; never all 118.
 - After editing `prices.json`, update `.kiro/steering/prices-sources.md` (the `prices-source-sync` hook reminds the agent).
 
+## Hooks
+
+- Files in `.kiro/hooks/*.json` use the schema `{ "version": "v1", "hooks": [{ name, description, trigger, matcher, action }] }`, where `action` is `{ "type": "command", "command" }` or `{ "type": "agent", "prompt" }`. `src/lib/hooks.smoke.test.ts` checks them.
+
 ## Vercel
 
-- `vercel.json` pins the build to `next build` and static export. No env vars required for MVP.
+- `vercel.json`: `"framework": null`, `"buildCommand": "next build"`, `"outputDirectory": "out"`, `"cleanUrls": true`. No env vars required for MVP.

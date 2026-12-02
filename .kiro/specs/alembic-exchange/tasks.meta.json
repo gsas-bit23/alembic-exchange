@@ -10,7 +10,11 @@
     },
     "3.8 Write property tests for storage, format, tradeHistory": {
       "status": "passed",
-      "lastRunTimestamp": 1795830211218
+      "lastRunTimestamp": 1796187890366
+    },
+    "7.3 Write component test for corked tooltip": {
+      "status": "passed",
+      "lastRunTimestamp": 1796183115684
     }
   },
   "executionHistory": {
@@ -161,6 +165,484 @@
         "executionId": "062e658d-3023-4269-954e-4ed0ea67bd6f",
         "chatSessionId": "sess_c779a3ef-edc2-4c26-8b61-20f97b61397d",
         "timestamp": 1795830372173
+      }
+    ],
+    "5.1 Implement `MarketProvider`": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135117
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181144068
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181665394
+      }
+    ],
+    "5.2 Implement `AccountProvider`": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135168
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181144302
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181665453
+      }
+    ],
+    "6.1 Configure Tailwind theme, fonts, and keyframe animations": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135249
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181670750
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796182068776
+      }
+    ],
+    "6.2 Build root `layout.tsx`, Header (purse display \"◈ X,XXX.XX\", About link, sound toggle slot), and `Disclaimer` footer": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135284
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796182073479
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796182281804
+      }
+    ],
+    "6.3 Build error/loading states for prices data": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135334
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181670931
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796182068832
+      }
+    ],
+    "7.1 Build `Vial` and `VialGrid` components": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135368
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796182285661
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796182635474
+      }
+    ],
+    "7.2 Implement keyboard navigation": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135403
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796182640945
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796183308735
+      }
+    ],
+    "7.3 Write component test for corked tooltip": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135439
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796182640990
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796183309016
+      }
+    ],
+    "8.1 Build `PriceChart` (inline SVG polyline)": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135480
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796183314579
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796183700301
+      }
+    ],
+    "8.2 Build `TradeForm`": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135557
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796183314806
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796183700528
+      }
+    ],
+    "8.3 Build `ElementDrawer`": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135631
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796183704973
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796183981669
+      }
+    ],
+    "9.1 Build home page (`src/app/page.tsx`)": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135657
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796183985635
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796184321862
+      }
+    ],
+    "9.2 Build `PortfolioTable` and portfolio page": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135690
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796184327396
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796184898319
+      }
+    ],
+    "9.3 Build `TradeHistory` panel with filter": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135735
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796184327439
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796184898664
+      }
+    ],
+    "10. Checkpoint - Core app functional": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135774
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796184902200
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796185370267
+      }
+    ],
+    "11.1 Build `SoundToggle`": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135839
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796185375087
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796185610771
+      }
+    ],
+    "11.2 Build About page / Credits modal": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135906
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796185375371
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796185611026
+      }
+    ],
+    "12.1 Create `.kiro/hooks/lint-on-save.json`, `test-on-save.json`, `prices-source-sync.json`, `accessibility-reminder.json`": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135947
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796185615906
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796185800229
+      }
+    ],
+    "13.1 Verify ARIA roles, labels, contrast, keyboard flows": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181135970
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796185804304
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796186827588
+      }
+    ],
+    "14.1 Ensure `next build` static export passes with no TypeScript errors": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181136008
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796186833854
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796186984697
+      }
+    ],
+    "14.2 Verify `vercel.json` and deployment readiness": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181136041
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796186988448
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796187293551
+      }
+    ],
+    "14.3 Run Lighthouse check (desktop) and address regressions": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181136073
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796187297076
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796187793974
+      }
+    ],
+    "15. Final checkpoint - All tests pass, build green": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181136103
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796187798924
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796188016399
+      }
+    ],
+    "16.1 Reconcile `tech.md`/`structure.md` with actual layout (purse.ts vs ledger.ts naming, keys)": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181136134
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796188020339
+      },
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796188185303
+      }
+    ],
+    "5. Implement state providers": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796181665494
+      }
+    ],
+    "6. Implement haunted theme and layout shell": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796182281884
+      }
+    ],
+    "7. Implement the VialGrid": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796183309047
+      }
+    ],
+    "8. Implement ElementDrawer with PriceChart and TradeForm": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796183981718
+      }
+    ],
+    "9. Implement Portfolio and Trade History pages": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796184898704
+      }
+    ],
+    "11. Implement SoundToggle and About page": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796185611062
+      }
+    ],
+    "12. Create Kiro agent hooks": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796185800278
+      }
+    ],
+    "13. Accessibility audit and final polish": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796186827630
+      }
+    ],
+    "14. Production build, Lighthouse, and deployment config": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796187794017
+      }
+    ],
+    "16. Update steering files to reflect implementation": [
+      {
+        "executionId": "14285013-af79-46da-8996-538250ca24c9",
+        "chatSessionId": "sess_f8c48d3b-241d-4f7f-a6a8-9611abb9047b",
+        "timestamp": 1796188185337
       }
     ]
   }

@@ -31,3 +31,13 @@ export function formatLivePrice(pricePerKg: number): string {
     ' / kg'
   );
 }
+
+/**
+ * Formats an epoch-ms timestamp deterministically (UTC, locale-independent),
+ * e.g. formatTimestamp(0) → "1970-01-01 00:00:00 UTC".
+ * Requirements: 4.4
+ */
+export function formatTimestamp(epochMs: number): string {
+  const iso = new Date(epochMs).toISOString(); // YYYY-MM-DDTHH:mm:ss.sssZ
+  return `${iso.slice(0, 10)} ${iso.slice(11, 19)} UTC`;
+}

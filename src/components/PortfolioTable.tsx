@@ -1,0 +1,174 @@
+'use client';
+// Full holdings table for the portfolio page (Req 4.1, 4.2, 4.3, 4.6).
+// Live prices come from MarketProvider, so every spirit tick re-renders the
+// P&L cells. A holding whose symbol has no live price (e.g. a vial corked
+// after purchase) shows "—" and is left out of the summary totals.
+import { useAccount } from './providers/AccountProvider';
+import { useMarket } from './providers/MarketProvider';
+import { formatPnl } from './PortfolioSummary';
+import { unrealisedPnl } from '@/lib/ledger';
+import { formatLivePrice, formatPurse } from '@/lib/format';
+
+export const EMPTY_PORTFOLIO_MESSAGE =
+  'Your alembic is empty — start trading to fill your vials.';
+
+const TONE_CLASS = {
+  gain: 'text-verdigris',
+  loss: 'text-blood',
+  flat: 'text-bone',
+} as const;
+
+type Tone = keyof typeof TONE_CLASS;
+
+function formatKg(qty: number): string {
+  return `${qty.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 })} kg`;
+}
+
+/** (live − avg) / avg × 100; null when the cost basis is 0 (undefined %). */
+export function pnlPercent(livePrice: number, avgCostPerKg: number): number | null {
+  if (!(avgCostPerKg > 0)) return null;
+  return ((livePrice - avgCostPerKg) / avgCostPerKg) * 100;
+}
+
+/** Signed percentage text, e.g. "+12.50%"; values rounding to 0.00 are flat. */
+export function formatPercent(pct: number | null): { text: string; tone: Tone } {
+  if (pct === null || !Number.isFinite(pct)) return { text: '—', tone: 'flat' };
+  const rounded = Math.round(pct * 100) / 100;
+  const body = Math.abs(rounded).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  if (rounded > 0) return { text: `+${body}%`, tone: 'gain' };
+  if (rounded < 0) return { text: `−${body}%`, tone: 'loss' };
+  return { text: `${body}%`, tone: 'flat' };
+}
+
+const TH = 'px-3 py-2 text-xs font-semibold uppercase tracking-wide text-ash';
+const TD = 'px-3 py-2 tabular-nums';
+
+export function PortfolioTable() {
+  const { portfolio, hydrated } = useAccount();
+  const { livePrice, elements, referencePrices } = useMarket();
+
+  if (!hydrated) {
+    return (
+      <p className="text-bone" data-testid="portfolio-loading">
+        Unstopping your vials…
+      </p>
+    );
+  }
+
+  if (portfolio.length === 0) {
+    return (
+      <p
+        className="rounded-md border border-soot bg-crypt p-6 text-center font-display text-bone"
+        data-testid="portfolio-empty"
+      >
+        {EMPTY_PORTFOLIO_MESSAGE}
+      </p>
+    );
+  }
+
+  let invested = 0;
+  let current = 0;
+  const rows = portfolio.map((item) => {
+    const name =
+      elements.find((e) => e.symbol === item.symbol)?.name ??
+      referencePrices[item.symbol]?.name ??
+      item.symbol;
+    const price = livePrice(item.symbol);
+    let pnl: number | null = null;
+    if (price !== undefined) {
+      invested += item.qtyKg * item.avgCostPerKg;
+      current += item.qtyKg * price;
+      pnl = unrealisedPnl(item, price);
+    }
+    return { item, name, price, pnl };
+  });
+  const total = formatPnl(current - invested);
+
+  return (
+    <div className="overflow-x-auto rounded-md border border-soot bg-crypt">
+      <table className="w-full min-w-[44rem] text-left text-sm text-parchment">
+        <caption className="px-3 pt-3 pb-1 text-left font-display text-lg text-candle">
+          Holdings
+        </caption>
+        <thead className="border-b border-soot">
+          <tr>
+            <th scope="col" className={TH}>Element</th>
+            <th scope="col" className={TH}>Symbol</th>
+            <th scope="col" className={`${TH} text-right`}>Quantity</th>
+            <th scope="col" className={`${TH} text-right`}>Avg cost</th>
+            <th scope="col" className={`${TH} text-right`}>Live price</th>
+            <th scope="col" className={`${TH} text-right`}>Unrealised P&amp;L</th>
+            <th scope="col" className={`${TH} text-right`}>P&amp;L %</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ item, name, price, pnl }) => {
+            const pnlText = pnl === null ? { text: '—', tone: 'flat' as Tone } : formatPnl(pnl);
+            const pct = formatPercent(
+              price === undefined ? null : pnlPercent(price, item.avgCostPerKg),
+            );
+            return (
+              <tr
+                key={item.symbol}
+                className="border-b border-soot/60 last:border-b-0"
+                data-testid={`holding-${item.symbol}`}
+              >
+                <th scope="row" className={`${TD} font-display font-normal`}>
+                  {name}
+                </th>
+                <td className={TD}>{item.symbol}</td>
+                <td className={`${TD} text-right`} data-col="qty">
+                  {formatKg(item.qtyKg)}
+                </td>
+                <td className={`${TD} text-right`} data-col="avg">
+                  {formatLivePrice(item.avgCostPerKg)}
+                </td>
+                <td className={`${TD} text-right`} data-col="live">
+                  {price === undefined ? '—' : formatLivePrice(price)}
+                </td>
+                <td
+                  className={`${TD} text-right ${TONE_CLASS[pnlText.tone]}`}
+                  data-col="pnl"
+                  data-tone={pnlText.tone}
+                >
+                  {pnlText.text}
+                </td>
+                <td
+                  className={`${TD} text-right ${TONE_CLASS[pct.tone]}`}
+                  data-col="pct"
+                  data-tone={pct.tone}
+                >
+                  {pct.text}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+        <tfoot className="border-t-2 border-brass">
+          <tr data-testid="portfolio-summary-row">
+            <th scope="row" colSpan={3} className={`${TD} text-left font-display text-candle`}>
+              Total
+            </th>
+            <td colSpan={2} className={`${TD} text-right`}>
+              <span className="block text-xs uppercase tracking-wide text-ash">Invested</span>
+              <span data-testid="total-invested">{formatPurse(invested)}</span>
+            </td>
+            <td className={`${TD} text-right`}>
+              <span className="block text-xs uppercase tracking-wide text-ash">Current value</span>
+              <span data-testid="total-current">{formatPurse(current)}</span>
+            </td>
+            <td className={`${TD} text-right ${TONE_CLASS[total.tone]}`} data-tone={total.tone}>
+              <span className="block text-xs uppercase tracking-wide text-ash">Total P&amp;L</span>
+              <span data-testid="total-pnl">{total.text}</span>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  );
+}
+
+export default PortfolioTable;

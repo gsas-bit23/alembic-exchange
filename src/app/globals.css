@@ -1,1 +1,169 @@
 @import "tailwindcss";
+
+/*
+ * Alembic Exchange — candlelit apothecary theme (Req 6.1–6.4, 6.6).
+ *
+ * Background rule (Req 6.1): no background is lighter than #1a1008. `night`
+ * is the base; `crypt` and `abyss` are darker panels/overlays, so every text
+ * colour below has *at least* the listed contrast on any themed background.
+ *
+ * WCAG 2.x contrast ratios of text colours vs #1a1008 (AA requires ≥ 4.5:1).
+ * Verified by src/app/theme.test.ts, which re-computes them from this file.
+ *
+ *   parchment  #f3e6c8  15.13:1   primary body text
+ *   bone       #d9c39a  10.90:1   secondary text
+ *   ash        #b89f78   7.37:1   muted text, captions
+ *   dust       #9a8466   5.23:1   faintest permitted text (corked labels)
+ *   candle     #f5c26b  11.42:1   gold crowns, accents, focus ring
+ *   flame      #e8a04a   8.52:1   hover/active accent
+ *   ember      #e07b3c   6.30:1   warnings
+ *   verdigris  #8fd4b0  10.89:1   gains / positive P&L
+ *   blood      #ef7b6b   6.88:1   losses / errors
+ *   wisp       #c9a7e8   9.07:1   simulated-market label, spectral accents
+ */
+@theme {
+  /* Backgrounds (never lighter than #1a1008) */
+  --color-night: #1a1008;
+  --color-crypt: #120b05;
+  --color-abyss: #0b0703;
+
+  /* Text / foreground (each ≥ 4.5:1 on #1a1008, see table above) */
+  --color-parchment: #f3e6c8;
+  --color-bone: #d9c39a;
+  --color-ash: #b89f78;
+  --color-dust: #9a8466;
+  --color-candle: #f5c26b;
+  --color-flame: #e8a04a;
+  --color-ember: #e07b3c;
+  --color-verdigris: #8fd4b0;
+  --color-blood: #ef7b6b;
+  --color-wisp: #c9a7e8;
+
+  /* Decorative only (borders, glass, glow) — never used for text */
+  --color-brass: #6b4a22;
+  --color-soot: #3a2814;
+  --color-glass: rgb(243 230 200 / 0.08);
+
+  /* Candle glow used by the flicker animation and its static fallback.
+     Components may override `--vial-glow` per vial with the element's vialColor. */
+  --shadow-glow: 0 0 10px 2px var(--vial-glow, rgb(245 194 107 / 0.55));
+  --shadow-glow-dim: 0 0 4px 1px var(--vial-glow, rgb(245 194 107 / 0.3));
+  --shadow-glow-bright: 0 0 18px 5px var(--vial-glow, rgb(245 194 107 / 0.75));
+
+  /* Animations (Req 6.2, 6.3) */
+  --animate-bubble: bubble 3.2s ease-in infinite;
+  --animate-liquid: liquid 4s ease-in-out infinite;
+  --animate-flicker: flicker 2.6s steps(1, end) infinite;
+
+  /* Bubbles rise from the bottom of the liquid, swell, and pop near the top. */
+  @keyframes bubble {
+    0% {
+      transform: translateY(0) scale(0.6);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.85;
+    }
+    80% {
+      opacity: 0.7;
+    }
+    100% {
+      transform: translateY(-2.5rem) scale(1.1);
+      opacity: 0;
+    }
+  }
+
+  /* Gentle slosh of the liquid surface. */
+  @keyframes liquid {
+    0%,
+    100% {
+      transform: translateY(0) skewY(0deg);
+    }
+    50% {
+      transform: translateY(-2px) skewY(-2deg);
+    }
+  }
+
+  /* Candlelight flicker: five irregular opacity/shadow steps (Req 6.3 needs ≥ 3). */
+  @keyframes flicker {
+    0% {
+      opacity: 1;
+      box-shadow: var(--shadow-glow);
+    }
+    18% {
+      opacity: 0.82;
+      box-shadow: var(--shadow-glow-dim);
+    }
+    37% {
+      opacity: 0.95;
+      box-shadow: var(--shadow-glow-bright);
+    }
+    61% {
+      opacity: 0.78;
+      box-shadow: var(--shadow-glow-dim);
+    }
+    83% {
+      opacity: 0.92;
+      box-shadow: var(--shadow-glow);
+    }
+    100% {
+      opacity: 1;
+      box-shadow: var(--shadow-glow);
+    }
+  }
+}
+
+/* Font families wired to the next/font CSS variables from src/app/fonts.ts.
+   `inline` so the utilities resolve the variable where it is defined (<html>). */
+@theme inline {
+  --font-display: var(--font-cinzel), "Cinzel", Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+}
+
+/* Static glow equivalent, usable explicitly as `glow-static` or via `motion-reduce:glow-static`. */
+@utility glow-static {
+  animation: none;
+  opacity: 1;
+  box-shadow: var(--shadow-glow);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-night);
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-night);
+    color: var(--color-parchment);
+    font-family: var(--font-sans);
+  }
+}
+
+/*
+ * Reduced motion (Req 6.6): disable every keyframe animation (bubbling,
+ * flicker, liquid) and the drawer slide transition, substituting static
+ * equivalents — a solid glow for flickering vials and hidden bubbles.
+ * Components may additionally use Tailwind's `motion-reduce:` variant.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-flicker {
+    opacity: 1 !important;
+    box-shadow: var(--shadow-glow) !important;
+  }
+
+  .animate-bubble {
+    opacity: 0 !important;
+  }
+}

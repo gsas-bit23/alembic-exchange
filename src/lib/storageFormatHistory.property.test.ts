@@ -190,10 +190,11 @@ describe('Property 11: Trade history filter soundness', () => {
         fc.string({ minLength: 1, maxLength: 10 }),
         (records, query) => {
           const results = filterBySymbol(records, query);
-          const resultIds = new Set(results.map((r) => r.id));
+          // Compare by object reference: generated ids are not unique, so an
+          // id-based check could confuse distinct records sharing an id.
           for (const r of records) {
             if (!r.symbol.toLowerCase().includes(query.toLowerCase())) {
-              expect(resultIds.has(r.id)).toBe(false);
+              expect(results.includes(r)).toBe(false);
             }
           }
         },
@@ -213,5 +214,42 @@ describe('Property 11: Trade history filter soundness', () => {
       }),
       { numRuns: 100 },
     );
+  });
+});
+
+// ─── loadAccount error signalling (Req 4.7) ──────────────────────────────────
+describe('loadAccount error signalling', () => {
+  beforeEach(() => {
+    for (const k of Object.keys(store)) delete store[k];
+  });
+
+  it('returns defaults when nothing is stored', () => {
+    expect(loadAccount()).toEqual({ purse: 10000, portfolio: [], tradeHistory: [] });
+  });
+
+  it('throws StorageError for corrupt JSON', () => {
+    store['alembic-exchange:v1:account'] = '{not json';
+    expect(() => loadAccount()).toThrow();
+    try {
+      loadAccount();
+    } catch (err) {
+      expect(err).toMatchObject({ kind: 'StorageError' });
+    }
+  });
+
+  it.each([
+    ['null', 'null'],
+    ['array', '[]'],
+    ['string purse', JSON.stringify({ purse: '1', portfolio: [], tradeHistory: [] })],
+    ['missing tradeHistory', JSON.stringify({ purse: 1, portfolio: [] })],
+  ])('throws StorageError for valid JSON with wrong shape (%s)', (_label, raw) => {
+    store['alembic-exchange:v1:account'] = raw;
+    let caught: unknown;
+    try {
+      loadAccount();
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toMatchObject({ kind: 'StorageError', message: expect.stringMatching(/unexpected shape/) });
   });
 });

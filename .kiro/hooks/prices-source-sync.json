@@ -3,11 +3,12 @@
   "hooks": [
     {
       "name": "Remind to sync price source notes",
+      "description": "Reminds the agent to keep .kiro/steering/prices-sources.md and elements.json in sync after src/data/prices.json changes.",
       "trigger": "PostFileSave",
-      "matcher": "prices\\.json$",
+      "matcher": "(^|/)src/data/prices\\.json$",
       "action": {
         "type": "agent",
-        "prompt": "The file src/data/prices.json was just modified. Check that .kiro/steering/prices-sources.md is still accurate: every price entry in prices.json has a matching source and asOf date, and the As-Of Dates table in prices-sources.md reflects the latest asOf values. Update prices-sources.md if it is stale."
+        "prompt": "[prices-source-sync] src/data/prices.json changed. Now: (1) update the As-Of Dates table and 'Latest as-of used' table in .kiro/steering/prices-sources.md (symbol, source, asOf, USD/kg); (2) add/remove source entries there if a commodity was added or removed; (3) check src/data/elements.json: every prices.json symbol has \"tradable\": true and a matching vialColor, every other element has \"tradable\": false with a corkReason, and the tradable count stays 25-40; (4) run ./node_modules/.bin/vitest --run."
       }
     }
   ]

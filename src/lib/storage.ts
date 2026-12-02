@@ -49,12 +49,13 @@ export function saveAccount(account: AccountState): void {
 
 /**
  * Reads and deserialises the account state from localStorage.
- * Returns `defaultAccount()` when no entry exists or the shape is invalid.
- * Throws `StorageError` on unexpected errors (e.g. JSON parse failure after
- * confirming storage is reachable).
- * Satisfies Req 3.1, 3.8, 3.9.
+ * Returns `defaultAccount()` only when no entry exists (first visit).
+ * Throws `StorageError` when storage is unreachable, the JSON is corrupt, or
+ * the parsed value does not have the AccountState shape (Req 4.7).
+ * Satisfies Req 3.1, 3.8, 4.7.
  */
 export function loadAccount(): AccountState {
+  let parsed: unknown;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
 
@@ -63,14 +64,7 @@ export function loadAccount(): AccountState {
       return defaultAccount();
     }
 
-    const parsed: unknown = JSON.parse(raw);
-
-    // Guard against corrupt / mismatched data
-    if (!isValidAccountShape(parsed)) {
-      return defaultAccount();
-    }
-
-    return parsed;
+    parsed = JSON.parse(raw);
   } catch (err) {
     const message =
       err instanceof Error ? err.message : 'Unknown error while loading account.';
@@ -80,6 +74,17 @@ export function loadAccount(): AccountState {
     };
     throw storageError;
   }
+
+  // Valid JSON but wrong shape (corrupt or mismatched data) → signal a warning
+  if (!isValidAccountShape(parsed)) {
+    const storageError: StorageError = {
+      kind: 'StorageError',
+      message: 'Failed to load account: stored data has an unexpected shape.',
+    };
+    throw storageError;
+  }
+
+  return parsed;
 }
 
 /**

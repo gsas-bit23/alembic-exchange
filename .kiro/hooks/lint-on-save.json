@@ -3,11 +3,12 @@
   "hooks": [
     {
       "name": "Lint and type-check on save",
+      "description": "Runs ESLint on the saved .ts/.tsx file and a project-wide tsc --noEmit; any output is an error to fix before continuing.",
       "trigger": "PostFileSave",
       "matcher": "\\.(ts|tsx)$",
       "action": {
         "type": "command",
-        "command": "npx eslint --no-warn-ignored \"$FILE_PATH\" && npx tsc --noEmit 2>&1 | head -50"
+        "command": "echo '[lint-on-save] Fix any ESLint/tsc errors below before continuing.'; ./node_modules/.bin/eslint --no-warn-ignored \"${FILE_PATH:-src}\" 2>&1 | head -40; ./node_modules/.bin/tsc --noEmit 2>&1 | head -40"
       }
     }
   ]

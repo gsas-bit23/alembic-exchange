@@ -2,11 +2,17 @@
 // All ledger, market, and persistence data shapes live here (see design.md,
 // "Components and Interfaces").
 
+/** Data source names exactly as required by Req 2.1 and used in prices.json. */
+export const PRICE_SOURCES = [
+  'USGS Mineral Commodity Summaries 2026',
+  'World Bank Pink Sheet',
+] as const;
+export type PriceSource = (typeof PRICE_SOURCES)[number];
 export interface PriceRecord {
   symbol: string;          // e.g. "Au" or "Qz" (mineral)
   name: string;
   priceUsdPerKg: number;   // Reference_Price
-  source: 'USGS MCS 2026' | 'World Bank Pink Sheet';
+  source: PriceSource;
   asOf: string;            // ISO date
   vialColor: string;       // hex, liquid fill
   kind: 'element' | 'mineral';

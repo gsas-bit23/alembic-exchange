@@ -3,11 +3,12 @@
   "hooks": [
     {
       "name": "Run unit tests on src save",
+      "description": "Runs the Vitest suite once whenever a file under src/ is saved; failing tests must be fixed before continuing.",
       "trigger": "PostFileSave",
-      "matcher": "^src/",
+      "matcher": "(^|/)src/",
       "action": {
         "type": "command",
-        "command": "npx vitest --run --reporter=verbose 2>&1 | tail -60"
+        "command": "echo '[test-on-save] Fix any failing tests below before continuing.'; ./node_modules/.bin/vitest --run 2>&1 | tail -40"
       }
     }
   ]

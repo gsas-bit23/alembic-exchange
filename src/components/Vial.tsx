@@ -1,0 +1,165 @@
+'use client';
+
+// A single periodic-table cell rendered as a glass vial (Req 1.2–1.5).
+// Tradable: coloured liquid fill, rising bubbles, glowing border, live price.
+// Corked: dimmed glass, cork stopper, no liquid, tooltip with the cork reason
+// on hover or focus. Keyboard roving focus (arrow keys, Home/End, Enter/Space)
+// is owned by VialGrid; this component only accepts `tabIndex`, `ref` and `onFocus`.
+
+import { useId, useState, type CSSProperties, type KeyboardEvent, type Ref } from 'react';
+import type { ElementInfo } from '@/lib/types';
+import { formatLivePrice } from '@/lib/format';
+
+export interface VialProps {
+  element: ElementInfo;
+  /** Current Live_Price in gold crowns / kg; undefined when unavailable. */
+  livePrice?: number;
+  /** True when this cell is the grid's roving-focus target. */
+  focused?: boolean;
+  /** Called when a tradable vial is activated. Omit to disable opening. */
+  onOpen?: (element: ElementInfo) => void;
+  /** Roving tabindex supplied by VialGrid (0 for the active cell, -1 otherwise). */
+  tabIndex?: number;
+  ref?: Ref<HTMLDivElement>;
+  onFocus?: () => void;
+  /** CSS grid placement supplied by VialGrid. */
+  style?: CSSProperties;
+}
+
+export function Vial({
+  element,
+  livePrice,
+  focused = false,
+  onOpen,
+  tabIndex = -1,
+  ref,
+  onFocus,
+  style,
+}: VialProps) {
+  const tooltipId = useId();
+  const [hovered, setHovered] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+
+  const tradable = element.tradable;
+  const priceText = livePrice === undefined ? '◈ — / kg' : formatLivePrice(livePrice);
+  const openable = tradable && onOpen !== undefined;
+  const showTooltip = !tradable && (hovered || hasFocus) && !dismissed;
+  const corkReason = element.corkReason ?? 'trading unavailable';
+
+  const label = tradable
+    ? `${element.name}, ${element.symbol}, atomic number ${element.number}, ${priceText}`
+    : `${element.name}, ${element.symbol}, atomic number ${element.number}, corked`;
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // Tooltip must be dismissible without moving focus (WCAG 1.4.13).
+    if (event.key === 'Escape' && showTooltip) setDismissed(true);
+  };
+
+  return (
+    <div
+      ref={ref}
+      role="gridcell"
+      tabIndex={tabIndex}
+      aria-label={label}
+      aria-describedby={tradable ? undefined : tooltipId}
+      aria-disabled={tradable && !openable ? true : undefined}
+      data-symbol={element.symbol}
+      data-vial-state={tradable ? 'tradable' : 'corked'}
+      data-focused={focused ? '' : undefined}
+      style={{ ...style, '--vial-glow': `${element.vialColor}99` } as CSSProperties}
+      className={[
+        'group relative flex aspect-[3/4] min-w-0 select-none flex-col items-center justify-between',
+        'rounded-b-xl rounded-t-md border px-0.5 pb-0.5 pt-1 font-sans leading-none',
+        // Tailwind v4: outline-none sets --tw-outline-style:none, which outline-2
+        // inherits, so outline-solid is required for the 2px ring to render (Req 6.7).
+        'outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-candle',
+        tradable
+          ? 'vial-tradable animate-flicker border-brass bg-glass motion-reduce:glow-static'
+          : 'vial-corked border-soot bg-crypt',
+        openable ? 'cursor-pointer' : 'cursor-default',
+      ].join(' ')}
+      onClick={openable ? () => onOpen(element) : undefined}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => {
+        setHovered(false);
+        setDismissed(false);
+      }}
+      onFocus={() => {
+        setHasFocus(true);
+        onFocus?.();
+      }}
+      onBlur={() => {
+        setHasFocus(false);
+        setDismissed(false);
+      }}
+      onKeyDown={handleKeyDown}
+    >
+      {tradable ? (
+        <span
+          aria-hidden="true"
+          data-liquid=""
+          className="vial-liquid pointer-events-none absolute inset-x-0 bottom-0 h-3/5 overflow-hidden rounded-b-xl opacity-70"
+          style={{ backgroundColor: element.vialColor }}
+        >
+          <span className="absolute inset-x-0 top-0 h-1 animate-liquid bg-parchment/30 motion-reduce:animate-none" />
+          <span className="absolute bottom-0 left-1/4 size-1 animate-bubble rounded-full bg-parchment/60 motion-reduce:hidden" />
+          <span
+            className="absolute bottom-0 left-2/3 size-1 animate-bubble rounded-full bg-parchment/60 motion-reduce:hidden"
+            style={{ animationDelay: '1.4s' }}
+          />
+        </span>
+      ) : (
+        <span
+          aria-hidden="true"
+          data-cork=""
+          className="vial-cork absolute -top-1 left-1/2 h-1.5 w-1/3 -translate-x-1/2 rounded-sm border border-soot bg-[#8a5a2b]"
+        />
+      )}
+
+      <span
+        aria-hidden="true"
+        className={[
+          'relative self-start pl-0.5 text-[0.55rem]',
+          // Tradable: chip keeps ≥ 4.5:1 over bright liquid and at the flicker's 0.78 opacity.
+          tradable ? 'rounded bg-night/80 pr-0.5 text-bone' : 'text-dust',
+        ].join(' ')}
+      >
+        {element.number}
+      </span>
+      <span
+        aria-hidden="true"
+        className={[
+          'relative rounded px-0.5 font-display text-sm sm:text-base',
+          tradable ? 'bg-night/70 font-semibold text-parchment' : 'text-dust',
+        ].join(' ')}
+      >
+        {element.symbol}
+      </span>
+      {tradable ? (
+        <span
+          aria-hidden="true"
+          data-live-price=""
+          className="relative max-w-full truncate rounded bg-night/80 px-0.5 text-[0.5rem] tabular-nums text-candle"
+        >
+          {priceText}
+        </span>
+      ) : (
+        <span aria-hidden="true" className="relative h-[0.5rem]" />
+      )}
+
+      {!tradable && (
+        <span
+          id={tooltipId}
+          role="tooltip"
+          hidden={!showTooltip}
+          className="absolute bottom-full left-1/2 z-20 mb-1 w-40 -translate-x-1/2 rounded-md border border-brass bg-abyss p-2 text-center text-xs leading-snug text-bone shadow-lg"
+        >
+          {element.name} is corked: {corkReason}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export default Vial;
