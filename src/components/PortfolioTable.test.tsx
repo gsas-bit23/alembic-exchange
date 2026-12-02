@@ -190,11 +190,12 @@ describe('Portfolio page and reset flow (Req 3.9)', () => {
   });
 
   it('reset dialog colours meet AA (text on tinted button backgrounds, focus ring)', () => {
-    // blood text on crypt with 15% / 25% blood tint (#331c14, #49271e approx.).
-    expect(contrastRatio('#ef7b6b', '#120b05')).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio('#ef7b6b', '#331c14')).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio('#ef7b6b', '#49271e')).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio('#f5c26b', '#120b05')).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio('#f5c26b', '#1a1008')).toBeGreaterThanOrEqual(4.5);
+    // loss text on the elevated dialog with 15% / 25% loss tint (#361e3f, #4d2848 approx.).
+    expect(contrastRatio('#fb7185', '#130f33')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#fb7185', '#361e3f')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#fb7185', '#4d2848')).toBeGreaterThanOrEqual(4.5);
+    // accent focus ring on the dialog and page backgrounds.
+    expect(contrastRatio('#22d3ee', '#130f33')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#22d3ee', '#060a1a')).toBeGreaterThanOrEqual(4.5);
   });
 });

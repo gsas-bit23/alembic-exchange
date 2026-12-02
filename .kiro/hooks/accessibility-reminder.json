@@ -8,7 +8,7 @@
       "matcher": "(^|/)src/components/.*\\.tsx$",
       "action": {
         "type": "agent",
-        "prompt": "[accessibility-reminder] A component under src/components/ changed. Check and fix: (1) ARIA roles/labels: role=grid/gridcell on the vial grid, role=dialog + aria-modal + aria-labelledby on the drawer, aria-pressed on toggles, aria-live=polite for trade confirmations, accessible names on icon-only buttons; (2) text contrast >= 4.5:1 against #1a1008; (3) visible 2px focus outline on every interactive element; (4) animations disabled under prefers-reduced-motion: reduce; (5) fully keyboard operable (arrow keys in grid, Escape closes drawer, focus trapped and returned to trigger)."
+        "prompt": "[accessibility-reminder] A component under src/components/ changed. Check and fix: (1) ARIA roles/labels: role=grid/gridcell on the vial grid, role=dialog + aria-modal + aria-labelledby on the drawer, aria-pressed on toggles, aria-live=polite for trade confirmations, accessible names on icon-only buttons; (2) text contrast >= 4.5:1 against #060a1a and every surface token (use the AA text tokens from globals.css); (3) visible 2px focus outline on every interactive element; (4) animations disabled under prefers-reduced-motion: reduce; (5) fully keyboard operable (arrow keys in grid, Escape closes drawer, focus trapped and returned to trigger)."
       }
     },
     {
@@ -18,7 +18,7 @@
       "matcher": "(^|/)src/components/.*\\.tsx$",
       "action": {
         "type": "agent",
-        "prompt": "[accessibility-reminder] A new component was created under src/components/. Check and fix: (1) ARIA roles/labels: role=grid/gridcell on the vial grid, role=dialog + aria-modal + aria-labelledby on the drawer, aria-pressed on toggles, aria-live=polite for trade confirmations, accessible names on icon-only buttons; (2) text contrast >= 4.5:1 against #1a1008; (3) visible 2px focus outline on every interactive element; (4) animations disabled under prefers-reduced-motion: reduce; (5) fully keyboard operable (arrow keys in grid, Escape closes drawer, focus trapped and returned to trigger)."
+        "prompt": "[accessibility-reminder] A new component was created under src/components/. Check and fix: (1) ARIA roles/labels: role=grid/gridcell on the vial grid, role=dialog + aria-modal + aria-labelledby on the drawer, aria-pressed on toggles, aria-live=polite for trade confirmations, accessible names on icon-only buttons; (2) text contrast >= 4.5:1 against #060a1a and every surface token (use the AA text tokens from globals.css); (3) visible 2px focus outline on every interactive element; (4) animations disabled under prefers-reduced-motion: reduce; (5) fully keyboard operable (arrow keys in grid, Escape closes drawer, focus trapped and returned to trigger)."
       }
     }
   ]

@@ -1,5 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('next/navigation', () => ({ usePathname: () => '/exchange/' }));
 import { Header } from './Header';
 import { Disclaimer, DISCLAIMER_TEXT } from './Disclaimer';
 import { SimulatedMarketLabel } from './SimulatedMarketLabel';
@@ -36,7 +38,7 @@ describe('Header', () => {
     );
   });
 
-  it('has Home, Portfolio and About navigation links (Req 7.5)', () => {
+  it('has Home, Exchange, Portfolio and About navigation links (Req 7.5)', () => {
     render(
       <AccountProvider>
         <Header />
@@ -49,6 +51,21 @@ describe('Header', () => {
       '/portfolio',
     );
     expect(screen.getByRole('link', { name: 'Home' }).getAttribute('href')).toBe('/');
+    expect(screen.getByRole('link', { name: 'Exchange' }).getAttribute('href')).toBe('/exchange');
+  });
+
+  it('marks the current route with aria-current and starts unscrolled (Req R3.6)', () => {
+    const { container } = render(
+      <AccountProvider>
+        <Header />
+      </AccountProvider>,
+    );
+    expect(screen.getByRole('link', { name: 'Exchange' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBeNull();
+    const header = container.querySelector('header')!;
+    expect(header.getAttribute('data-scrolled')).toBe('false');
+    expect(header.className).toContain('sticky');
+    expect(header.className).toContain('backdrop-blur-xl');
   });
 
   it('renders the sound toggle slot when provided', () => {
@@ -68,7 +85,8 @@ describe('Disclaimer', () => {
       'Alembic Exchange is an educational paper-trading simulation. Prices are approximate references only and do not constitute financial advice.',
     );
     const footer = screen.getByRole('contentinfo');
-    expect(footer.textContent).toBe(DISCLAIMER_TEXT);
+    expect(footer.contains(screen.getByTestId('disclaimer'))).toBe(true);
+    expect(screen.getByTestId('disclaimer').textContent).toBe(DISCLAIMER_TEXT);
   });
 });
 
@@ -79,8 +97,8 @@ describe('SimulatedMarketLabel', () => {
     expect(label.textContent).toBe(SIMULATED_MARKET_LABEL);
     const classes = label.className.split(' ');
     expect(classes).toContain('italic');
-    expect(classes).toContain('text-wisp');
-    expect(classes).not.toContain('text-candle');
+    expect(classes).toContain('text-spirit');
+    expect(classes).not.toContain('text-accent');
     expect(classes).toContain('ml-2');
   });
 });

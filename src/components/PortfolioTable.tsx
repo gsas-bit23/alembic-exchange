@@ -13,9 +13,9 @@ export const EMPTY_PORTFOLIO_MESSAGE =
   'Your alembic is empty — start trading to fill your vials.';
 
 const TONE_CLASS = {
-  gain: 'text-verdigris',
-  loss: 'text-blood',
-  flat: 'text-bone',
+  gain: 'text-gain',
+  loss: 'text-loss',
+  flat: 'text-muted',
 } as const;
 
 type Tone = keyof typeof TONE_CLASS;
@@ -43,8 +43,8 @@ export function formatPercent(pct: number | null): { text: string; tone: Tone } 
   return { text: `${body}%`, tone: 'flat' };
 }
 
-const TH = 'px-3 py-2 text-xs font-semibold uppercase tracking-wide text-ash';
-const TD = 'px-3 py-2 tabular-nums';
+const TH = 'px-4 py-3 text-xs font-medium uppercase tracking-wider text-faint';
+const TD = 'px-4 py-3 tabular-nums';
 
 export function PortfolioTable() {
   const { portfolio, hydrated } = useAccount();
@@ -52,7 +52,7 @@ export function PortfolioTable() {
 
   if (!hydrated) {
     return (
-      <p className="text-bone" data-testid="portfolio-loading">
+      <p className="text-muted" data-testid="portfolio-loading">
         Unstopping your vials…
       </p>
     );
@@ -61,7 +61,7 @@ export function PortfolioTable() {
   if (portfolio.length === 0) {
     return (
       <p
-        className="rounded-md border border-soot bg-crypt p-6 text-center font-display text-bone"
+        className="card-glass rounded-2xl p-10 text-center font-display text-lg text-muted"
         data-testid="portfolio-empty"
       >
         {EMPTY_PORTFOLIO_MESSAGE}
@@ -88,12 +88,12 @@ export function PortfolioTable() {
   const total = formatPnl(current - invested);
 
   return (
-    <div className="overflow-x-auto rounded-md border border-soot bg-crypt">
-      <table className="w-full min-w-[44rem] text-left text-sm text-parchment">
-        <caption className="px-3 pt-3 pb-1 text-left font-display text-lg text-candle">
+    <div className="card-glass overflow-x-auto rounded-2xl">
+      <table className="w-full min-w-[44rem] text-left font-mono text-sm text-fg">
+        <caption className="px-4 pt-4 pb-1 text-left font-display text-lg font-semibold text-fg">
           Holdings
         </caption>
-        <thead className="border-b border-soot">
+        <thead className="border-b border-line">
           <tr>
             <th scope="col" className={TH}>Element</th>
             <th scope="col" className={TH}>Symbol</th>
@@ -113,13 +113,13 @@ export function PortfolioTable() {
             return (
               <tr
                 key={item.symbol}
-                className="border-b border-soot/60 last:border-b-0"
+                className="border-b border-line/60 transition-colors duration-200 last:border-b-0 hover:bg-raised/40 motion-reduce:transition-none"
                 data-testid={`holding-${item.symbol}`}
               >
-                <th scope="row" className={`${TD} font-display font-normal`}>
+                <th scope="row" className={`${TD} font-display font-medium`}>
                   {name}
                 </th>
-                <td className={TD}>{item.symbol}</td>
+                <td className={`${TD} font-mono text-accent`}>{item.symbol}</td>
                 <td className={`${TD} text-right`} data-col="qty">
                   {formatKg(item.qtyKg)}
                 </td>
@@ -147,21 +147,21 @@ export function PortfolioTable() {
             );
           })}
         </tbody>
-        <tfoot className="border-t-2 border-brass">
+        <tfoot className="border-t border-line-strong bg-elevated/50">
           <tr data-testid="portfolio-summary-row">
-            <th scope="row" colSpan={3} className={`${TD} text-left font-display text-candle`}>
+            <th scope="row" colSpan={3} className={`${TD} text-left font-display font-semibold text-fg`}>
               Total
             </th>
             <td colSpan={2} className={`${TD} text-right`}>
-              <span className="block text-xs uppercase tracking-wide text-ash">Invested</span>
+              <span className="block text-xs uppercase tracking-wide text-faint">Invested</span>
               <span data-testid="total-invested">{formatPurse(invested)}</span>
             </td>
             <td className={`${TD} text-right`}>
-              <span className="block text-xs uppercase tracking-wide text-ash">Current value</span>
+              <span className="block text-xs uppercase tracking-wide text-faint">Current value</span>
               <span data-testid="total-current">{formatPurse(current)}</span>
             </td>
             <td className={`${TD} text-right ${TONE_CLASS[total.tone]}`} data-tone={total.tone}>
-              <span className="block text-xs uppercase tracking-wide text-ash">Total P&amp;L</span>
+              <span className="block text-xs uppercase tracking-wide text-faint">Total P&amp;L</span>
               <span data-testid="total-pnl">{total.text}</span>
             </td>
           </tr>

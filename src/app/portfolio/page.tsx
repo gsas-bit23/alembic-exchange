@@ -2,6 +2,7 @@
 // Server component; interactivity lives in PortfolioClient.
 import type { Metadata } from 'next';
 import { PortfolioClient } from '@/components/PortfolioClient';
+import { PageHeader } from '@/components/PageHeader';
 
 export const metadata: Metadata = {
   title: 'Portfolio — Alembic Exchange',
@@ -9,14 +10,16 @@ export const metadata: Metadata = {
 
 export default function PortfolioPage() {
   return (
-    <main className="flex flex-col gap-4 px-2 py-4">
-      <h1 className="text-center font-display text-3xl font-bold tracking-wide text-candle">
-        Your Portfolio
-      </h1>
-      <p className="mx-auto max-w-2xl text-center text-bone">
-        Every vial you hold, valued at the latest spirit-tick price.
-      </p>
-      <PortfolioClient />
+    <main>
+      <PageHeader
+        eyebrow="Valued at the latest spirit tick"
+        title="Your"
+        accent="Portfolio"
+        lead="Every vial you hold, its average cost and unrealised P&L, plus the full ledger of your trades."
+      />
+      <div className="container-page">
+        <PortfolioClient />
+      </div>
     </main>
   );
 }

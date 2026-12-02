@@ -12,6 +12,7 @@ import { ConnectedTradeForm, type TradeResult } from './TradeForm';
 import { SimulatedMarketLabel } from './SimulatedMarketLabel';
 import { formatLivePrice, formatPurse } from '@/lib/format';
 import { readableColor } from '@/lib/contrast';
+import { X } from 'lucide-react';
 
 export interface ElementDrawerProps {
   symbol: string | null;
@@ -116,7 +117,7 @@ export function ElementDrawer({ symbol, open, onClose, returnFocusRef }: Element
     [element],
   );
 
-  const chartColor = ref ? readableColor(ref.vialColor, 'var(--color-candle)') : undefined;
+  const chartColor = ref ? readableColor(ref.vialColor, 'var(--color-accent)') : undefined;
   const visible = open && symbol !== null;
 
   return (
@@ -130,7 +131,7 @@ export function ElementDrawer({ symbol, open, onClose, returnFocusRef }: Element
         data-testid="drawer-backdrop"
         aria-hidden="true"
         onClick={onClose}
-        className={`fixed inset-0 z-40 bg-abyss/70 transition-opacity duration-[250ms] ease-out motion-reduce:transition-none ${
+        className={`fixed inset-0 z-40 bg-ink/70 backdrop-blur-sm transition-opacity duration-[250ms] ease-out motion-reduce:transition-none ${
           visible ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       />
@@ -145,15 +146,15 @@ export function ElementDrawer({ symbol, open, onClose, returnFocusRef }: Element
         tabIndex={-1}
         data-testid="element-drawer"
         data-open={visible ? 'true' : 'false'}
-        className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col gap-4 overflow-y-auto border-l border-brass bg-night p-5 text-parchment shadow-2xl transition-[transform,visibility] duration-[250ms] ease-out motion-reduce:transition-none ${
+        className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col gap-4 overflow-y-auto border-l border-line-strong bg-surface p-6 text-fg shadow-[-30px_0_80px_-20px_rgb(192_132_252/0.25)] transition-[transform,visibility] duration-[250ms] ease-out motion-reduce:transition-none ${
           visible ? 'visible translate-x-0' : 'invisible translate-x-full'
         }`}
       >
         <div className="flex items-start justify-between gap-3">
-          <h2 id={headingId} className="font-display text-2xl tracking-wide text-candle">
+          <h2 id={headingId} className="font-display text-2xl font-semibold tracking-tight text-fg">
             {element ? (
               <>
-                {element.name} <span className="text-bone">({element.symbol})</span>
+                {element.name} <span className="font-mono text-lg text-accent">({element.symbol})</span>
               </>
             ) : (
               'Element details'
@@ -164,46 +165,46 @@ export function ElementDrawer({ symbol, open, onClose, returnFocusRef }: Element
             type="button"
             onClick={onClose}
             aria-label={element ? `Close ${element.name} details` : 'Close details'}
-            className="rounded border border-brass px-2 py-1 text-lg leading-none text-bone hover:text-parchment focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-candle"
+            className="grid size-9 shrink-0 place-items-center rounded-full border border-line-strong bg-elevated text-muted transition-colors duration-200 hover:border-accent/60 hover:text-fg motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            ✕
+            <X aria-hidden="true" size={16} />
           </button>
         </div>
 
         {element && (
           <>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-              <dt className="text-ash">Atomic number</dt>
-              <dd data-testid="drawer-number">{element.number}</dd>
-              <dt className="text-ash">Group / Period</dt>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-xl border border-line bg-elevated/60 p-3 text-sm">
+              <dt className="text-faint">Atomic number</dt>
+              <dd data-testid="drawer-number" className="font-mono">{element.number}</dd>
+              <dt className="text-faint">Group / Period</dt>
               <dd data-testid="drawer-group-period">
                 Group {element.group} · Period {element.period}
               </dd>
             </dl>
 
-            <p data-testid="drawer-uses" className="text-sm leading-relaxed text-bone">
+            <p data-testid="drawer-uses" className="text-sm leading-relaxed text-muted">
               {element.uses}
             </p>
 
             {ref ? (
-              <section aria-label="Prices" className="flex flex-col gap-2 rounded border border-brass bg-crypt p-3">
+              <section aria-label="Prices" className="border-gradient flex flex-col gap-2 rounded-xl p-4">
                 <p className="text-sm">
-                  <span className="text-ash">Reference_Price: </span>
-                  <span data-testid="drawer-reference-price">{formatLivePrice(ref.priceUsdPerKg)}</span>
+                  <span className="text-faint">Reference_Price: </span>
+                  <span data-testid="drawer-reference-price" className="font-mono">{formatLivePrice(ref.priceUsdPerKg)}</span>
                 </p>
-                <p data-testid="drawer-reference-source" className="text-xs text-ash">
+                <p data-testid="drawer-reference-source" className="text-xs text-faint">
                   {ref.name} · Source: {ref.source} · as of {ref.asOf}
                 </p>
                 <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
-                  <span className="text-ash">Live_Price: </span>
-                  <span data-testid="drawer-live-price" className="font-semibold text-candle">
+                  <span className="text-faint">Live_Price: </span>
+                  <span data-testid="drawer-live-price" className="font-mono text-lg font-semibold text-accent">
                     {live !== undefined ? formatLivePrice(live) : '—'}
                   </span>
                   <SimulatedMarketLabel />
                 </p>
               </section>
             ) : (
-              <p className="text-sm italic text-ash">
+              <p className="text-sm italic text-faint">
                 This vial is corked{element.corkReason ? `: ${element.corkReason}` : ''}.
               </p>
             )}

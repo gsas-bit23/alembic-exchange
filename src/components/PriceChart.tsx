@@ -13,7 +13,7 @@ export interface PriceChartProps {
   symbol: string;
   /** Element name used in the accessible title; falls back to the symbol. */
   name?: string;
-  /** Line colour; defaults to the candle theme token. */
+  /** Line colour; defaults to the accent theme token. */
   vialColor?: string;
 }
 
@@ -24,7 +24,7 @@ export function PriceChart({ history, symbol, name, vialColor }: PriceChartProps
   const box = DEFAULT_CHART_BOX;
   const { points, minPrice, maxPrice, spanMs, plot } = scaleHistory(history, box);
   const label = name ?? symbol;
-  const stroke = vialColor ?? 'var(--color-candle)';
+  const stroke = vialColor ?? 'var(--color-accent)';
   const latest = points.length > 0 ? history.filter((p) => Number.isFinite(p.price)).at(-1) : undefined;
 
   const desc =
@@ -42,7 +42,7 @@ export function PriceChart({ history, symbol, name, vialColor }: PriceChartProps
       viewBox={`0 0 ${box.width} ${box.height}`}
       role="img"
       aria-labelledby={`${titleId} ${descId}`}
-      className="h-auto w-full font-sans"
+      className="h-auto w-full rounded-xl border border-line bg-ink/60 font-mono"
       data-symbol={symbol}
     >
       <title id={titleId}>{`${label} (${symbol}) Live_Price this session`}</title>
@@ -52,10 +52,18 @@ export function PriceChart({ history, symbol, name, vialColor }: PriceChartProps
       <polyline
         points={`${plot.left},${plot.top} ${plot.left},${plot.bottom} ${plot.right},${plot.bottom}`}
         fill="none"
-        className="stroke-dust"
+        className="stroke-faint"
         strokeWidth={1}
       />
 
+      {points.length >= 2 && (
+        <polygon
+          aria-hidden="true"
+          points={`${points[0].x},${plot.bottom} ${toPolylinePoints(points)} ${points[points.length - 1].x},${plot.bottom}`}
+          style={{ fill: stroke }}
+          opacity={0.12}
+        />
+      )}
       {points.length >= 2 && (
         <polyline
           data-testid="price-line"
@@ -88,25 +96,25 @@ export function PriceChart({ history, symbol, name, vialColor }: PriceChartProps
       {points.length > 0 &&
         (maxPrice > minPrice ? (
           <>
-            <text x={plot.left - 4} y={plot.top + 4} textAnchor="end" fontSize={9} className="fill-bone">
+            <text x={plot.left - 4} y={plot.top + 4} textAnchor="end" fontSize={9} className="fill-muted">
               {formatPurse(maxPrice)}
             </text>
-            <text x={plot.left - 4} y={plot.bottom} textAnchor="end" fontSize={9} className="fill-bone">
+            <text x={plot.left - 4} y={plot.bottom} textAnchor="end" fontSize={9} className="fill-muted">
               {formatPurse(minPrice)}
             </text>
           </>
         ) : (
-          <text x={plot.left - 4} y={midY + 3} textAnchor="end" fontSize={9} className="fill-bone">
+          <text x={plot.left - 4} y={midY + 3} textAnchor="end" fontSize={9} className="fill-muted">
             {formatPurse(minPrice)}
           </text>
         ))}
 
       {/* Time ticks */}
-      <text x={plot.left} y={plot.bottom + 12} textAnchor="start" fontSize={9} className="fill-bone">
+      <text x={plot.left} y={plot.bottom + 12} textAnchor="start" fontSize={9} className="fill-muted">
         {formatElapsed(0)}
       </text>
       {spanMs > 0 && (
-        <text x={plot.right} y={plot.bottom + 12} textAnchor="end" fontSize={9} className="fill-bone">
+        <text x={plot.right} y={plot.bottom + 12} textAnchor="end" fontSize={9} className="fill-muted">
           {formatElapsed(spanMs)}
         </text>
       )}
@@ -117,7 +125,7 @@ export function PriceChart({ history, symbol, name, vialColor }: PriceChartProps
         y={box.height - 6}
         textAnchor="middle"
         fontSize={10}
-        className="fill-parchment"
+        className="fill-fg"
       >
         Time (session)
       </text>
@@ -126,7 +134,7 @@ export function PriceChart({ history, symbol, name, vialColor }: PriceChartProps
         y={midY}
         textAnchor="middle"
         fontSize={10}
-        className="fill-parchment"
+        className="fill-fg"
         transform={`rotate(-90 10 ${midY})`}
       >
         ◈ / kg

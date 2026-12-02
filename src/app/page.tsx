@@ -1,18 +1,24 @@
-// Home: the vial shelf, element drawer and portfolio summary (Req 1.1, 5.3).
-// Server component; interactivity lives in HomeClient.
-import { HomeClient } from '@/components/HomeClient';
+// Landing page (redesign Req R2): hero, live stats, how it works, features,
+// live exchange preview, FAQ and final CTA. The trading shelf itself lives
+// at /exchange. Server component; animated sections are client components.
+import { Hero } from '@/components/landing/Hero';
+import { LiveStatsStrip } from '@/components/landing/LiveStatsStrip';
+import { HowItWorks } from '@/components/landing/HowItWorks';
+import { FeatureGrid } from '@/components/landing/FeatureGrid';
+import { ExchangePreview } from '@/components/landing/ExchangePreview';
+import { Faq } from '@/components/landing/Faq';
+import { FinalCta } from '@/components/landing/FinalCta';
 
 export default function Home() {
   return (
-    <main className="flex flex-col gap-4 px-2 py-4">
-      <h1 className="text-center font-display text-3xl font-bold tracking-wide text-candle">
-        The Alembic Exchange
-      </h1>
-      <p className="mx-auto max-w-2xl text-center text-bone">
-        Browse the shelf of elemental vials. Select a glowing vial to inspect its
-        price and trade with your gold crowns.
-      </p>
-      <HomeClient />
+    <main>
+      <Hero />
+      <LiveStatsStrip />
+      <HowItWorks />
+      <FeatureGrid />
+      <ExchangePreview />
+      <Faq />
+      <FinalCta />
     </main>
   );
 }

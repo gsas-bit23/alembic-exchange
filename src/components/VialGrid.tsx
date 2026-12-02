@@ -74,7 +74,7 @@ export function VialGrid({ elements, livePrice, onOpen, tradingEnabled = true }:
       aria-colcount={18}
       data-testid="vial-grid"
       onKeyDown={handleKeyDown}
-      className="grid gap-1"
+      className="grid min-w-[40rem] gap-1"
       style={{
         gridTemplateColumns: 'repeat(18, minmax(0, 1fr))',
         gridTemplateRows: 'repeat(7, auto) 0.75rem repeat(2, auto)',
@@ -112,8 +112,8 @@ export interface MarketVialGridProps {
 export function MarketVialGrid({ onOpen }: MarketVialGridProps) {
   const { elements, livePrice, tradingEnabled } = useMarket();
   return (
-    <section aria-label="Vial shelf" className="mx-auto w-full max-w-6xl p-2">
-      <SimulatedMarketLabel className="mb-2 block text-center" />
+    <section aria-label="Vial shelf" className="card-glass w-full overflow-x-auto rounded-2xl p-3 sm:p-4">
+      <SimulatedMarketLabel className="mb-3 block text-center" />
       <VialGrid
         elements={elements}
         livePrice={livePrice}

@@ -1,7 +1,10 @@
 // WCAG relative-luminance contrast helpers (WCAG 2.x definition).
 
-/** Base page background (#1a1008, the `night` theme token). */
-export const NIGHT_BG = '#1a1008';
+/** Base page background (#060a1a, the `ink` theme token). */
+export const BASE_BG = '#060a1a';
+
+/** Every opaque background token, darkest to lightest (ink, surface, elevated, raised). */
+export const BACKGROUNDS = ['#060a1a', '#0c0d26', '#130f33', '#1c1442'] as const;
 
 function parseHex(hex: string): [number, number, number] | null {
   const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
@@ -36,7 +39,7 @@ export function contrastRatio(a: string, b: string): number {
 export function readableColor(
   color: string,
   fallback: string,
-  bg: string = NIGHT_BG,
+  bg: string = BASE_BG,
   minRatio = 3,
 ): string {
   const ratio = contrastRatio(color, bg);

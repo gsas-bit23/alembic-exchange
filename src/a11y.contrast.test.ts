@@ -1,9 +1,9 @@
 // @vitest-environment node
-// Contrast audit for the colour pairings actually used by components (Req 6.1, 6.7).
+// Contrast audit for the colour pairings actually used by components (Req 6.1, 6.7, R1.3).
 // Tokens are parsed from src/app/globals.css; ratios use src/lib/contrast.ts.
-// Translucent layers (bg-night/80, bg-glass, bg-blood/15 …) are alpha-composited
-// onto what sits beneath them, and vial text is also checked at the flicker
-// keyframes' lowest opacity, because the whole vial fades with it.
+// Translucent layers (bg-ink/80, bg-glass, bg-loss/15, card-glass …) are
+// alpha-composited onto what sits beneath them. The vial flicker animates the
+// glow (box-shadow) only, so vial text is checked at full opacity.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,37 +25,35 @@ const rgb = (hex: string): RGB =>
   [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as RGB;
 const toHex = (c: RGB) =>
   '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+
 /** `top` at opacity `alpha` composited over `under`. */
 function over(top: string, alpha: number, under: string): string {
   const [a, b] = [rgb(top), rgb(under)];
   return toHex(a.map((v, i) => v * alpha + b[i] * (1 - alpha)) as RGB);
 }
 
-const night = token('night');
-const crypt = token('crypt');
-const abyss = token('abyss');
-const parchment = token('parchment');
-// --color-glass is rgb(243 230 200 / 0.08): parchment at 8%.
+const t = (n: string) => token(n);
+const ink = t('ink');
+const surface = t('surface');
+const elevated = t('elevated');
+const raised = t('raised');
+const fg = t('fg');
+
+// --color-glass is rgb(241 236 255 / 0.05): moonlight at 5%.
 const glassAlpha = Number(/--color-glass:\s*rgb\([^/]+\/\s*([\d.]+)\)/.exec(css)?.[1]);
-const glassOverNight = over(parchment, glassAlpha, night);
-/** Body of `@keyframes <name> { … }`, found by brace matching. */
-function keyframes(name: string): string {
-  const start = css.indexOf(`@keyframes ${name}`);
-  let depth = 0;
-  for (let i = css.indexOf('{', start); i < css.length; i++) {
-    if (css[i] === '{') depth++;
-    if (css[i] === '}' && --depth === 0) return css.slice(start, i + 1);
-  }
-  throw new Error(`missing @keyframes ${name}`);
-}
-const minFlickerOpacity = Math.min(
-  ...[...keyframes('flicker').matchAll(/opacity:\s*([\d.]+)/g)].map((m) => Number(m[1])),
-);
+const glassOverInk = over(fg, glassAlpha, ink);
+const glassOverSurface = over(fg, glassAlpha, surface);
+// card-glass: rgb(12 13 38 / 0.74) (surface at 74%) over the page.
+const cardAlpha = Number(/@utility card-glass\s*{[^}]*background-color:\s*rgb\([^/]+\/\s*([\d.]+)\)/.exec(css)?.[1]);
+const cardOverInk = over(surface, cardAlpha, ink);
 
 /** Text colours allowed in components; each must pass on every themed surface. */
 const TEXT_TOKENS = [
-  'parchment', 'bone', 'ash', 'dust', 'candle', 'flame', 'ember', 'verdigris', 'blood', 'wisp',
+  'fg', 'muted', 'faint', 'accent', 'accent-bright', 'spirit', 'gain', 'loss', 'on-accent',
 ] as const;
+/** Text tokens that sit on dark surfaces (on-accent sits on bright fills, checked below). */
+const ON_DARK = TEXT_TOKENS.filter((n) => n !== 'on-accent');
+const BACKGROUNDS = ['ink', 'surface', 'elevated', 'raised'] as const;
 
 interface Pair {
   where: string;
@@ -63,55 +61,69 @@ interface Pair {
   bg: string;
   min: number;
 }
-const t = (n: string) => token(n);
 
 /** Pairings used on opaque or tinted surfaces (component → text on background). */
 const PAIRS: Pair[] = [
-  // Trade form: selected side chip and submit button sit on bg-soot.
-  { where: 'TradeForm selected side', fg: t('candle'), bg: t('soot'), min: 4.5 },
-  { where: 'TradeForm submit hover', fg: t('flame'), bg: t('soot'), min: 4.5 },
-  { where: 'TradeForm disabled submit', fg: t('dust'), bg: crypt, min: 4.5 },
-  { where: 'TradeForm placeholder', fg: t('dust'), bg: abyss, min: 4.5 },
+  // Primary buttons and badges: dark ink text on bright fills.
+  { where: 'Primary button', fg: t('on-accent'), bg: t('accent'), min: 4.5 },
+  { where: 'Primary button hover', fg: t('on-accent'), bg: t('accent-bright'), min: 4.5 },
+  { where: 'How-it-works step badge', fg: t('on-accent'), bg: t('spirit'), min: 4.5 },
+  // Trade form.
+  { where: 'TradeForm buy chip', fg: t('gain'), bg: raised, min: 4.5 },
+  { where: 'TradeForm sell chip', fg: t('loss'), bg: raised, min: 4.5 },
+  { where: 'TradeForm disabled submit', fg: t('faint'), bg: raised, min: 4.5 },
+  { where: 'TradeForm placeholder', fg: t('faint'), bg: ink, min: 4.5 },
+  // Sound toggle (on): accent text on a 10% accent tint over the header glass.
+  { where: 'Sound toggle on', fg: t('accent'), bg: over(t('accent'), 0.1, surface), min: 4.5 },
   // Reset dialog.
-  { where: 'Reset trigger hover', fg: t('blood'), bg: over(t('blood'), 0.1, night), min: 4.5 },
-  { where: 'Reset confirm', fg: t('blood'), bg: over(t('blood'), 0.15, crypt), min: 4.5 },
-  { where: 'Reset confirm hover', fg: t('blood'), bg: over(t('blood'), 0.25, crypt), min: 4.5 },
-  { where: 'Reset cancel hover', fg: parchment, bg: over(parchment, glassAlpha, crypt), min: 4.5 },
-  // Price chart SVG text (drawer bg-night).
-  { where: 'PriceChart tick labels', fg: t('bone'), bg: night, min: 4.5 },
+  { where: 'Reset trigger hover', fg: t('loss'), bg: over(t('loss'), 0.1, ink), min: 4.5 },
+  { where: 'Reset confirm', fg: t('loss'), bg: over(t('loss'), 0.15, elevated), min: 4.5 },
+  { where: 'Reset confirm hover', fg: t('loss'), bg: over(t('loss'), 0.25, elevated), min: 4.5 },
+  { where: 'Reset cancel hover', fg, bg: over(fg, glassAlpha, elevated), min: 4.5 },
+  // Rows highlighted on hover (bg-raised/40 over the card).
+  ...ON_DARK.map((n) => ({ where: `table row hover ${n}`, fg: t(n), bg: over(raised, 0.4, cardOverInk), min: 4.5 })),
+  // Glass cards over the page.
+  ...ON_DARK.map((n) => ({ where: `card-glass ${n}`, fg: t(n), bg: cardOverInk, min: 4.5 })),
+  // Gradient text: both stops must pass on every background.
+  ...BACKGROUNDS.flatMap((bg) =>
+    ['accent', 'accent-bright', 'spirit'].map((stop) => ({
+      where: `text-gradient stop ${stop} on ${bg}`,
+      fg: t(stop),
+      bg: t(bg),
+      min: 4.5,
+    })),
+  ),
+  // Price chart SVG text on its bg-ink/60 frame inside the drawer.
+  { where: 'PriceChart tick labels', fg: t('muted'), bg: over(ink, 0.6, surface), min: 4.5 },
   // Non-text: 2px focus ring vs every surface it can sit on (WCAG 1.4.11).
-  ...[night, crypt, abyss, t('soot'), glassOverNight].map((bg) => ({
+  ...[ink, surface, elevated, raised, glassOverInk, cardOverInk].map((bg) => ({
     where: `focus outline on ${bg}`,
-    fg: t('candle'),
+    fg: t('accent'),
     bg,
     min: 3,
   })),
-  { where: 'PriceChart axis frame', fg: t('dust'), bg: night, min: 3 },
+  { where: 'PriceChart axis frame', fg: t('faint'), bg: over(ink, 0.6, surface), min: 3 },
 ];
 
-/** Vial text over each tradable element's liquid, at full and minimum flicker opacity. */
+/** Text on chips over each tradable element's potion: exchange shelf, preview and hero vials. */
 function vialPairs(): Pair[] {
   const out: Pair[] = [];
   for (const { symbol, vialColor } of pricesData as { symbol: string; vialColor: string }[]) {
-    // Liquid: vialColor at 70% over the glass cell.
-    const liquid = over(vialColor, 0.7, glassOverNight);
-    // Text may overlap glass or liquid depending on cell size; check both.
-    for (const under of [glassOverNight, liquid]) {
-      const layers = [
-        { label: 'atomic number', fg: t('bone'), chip: 0.8 },
-        { label: 'symbol', fg: parchment, chip: 0.7 },
-        { label: 'live price', fg: t('candle'), chip: 0.8 },
-      ];
-      for (const { label, fg, chip } of layers) {
-        const bg = over(night, chip, under);
-        for (const opacity of [1, minFlickerOpacity]) {
-          out.push({
-            where: `Vial ${symbol} ${label} @${opacity}`,
-            fg: over(fg, opacity, night),
-            bg: over(bg, opacity, night),
-            min: 4.5,
-          });
-        }
+    const color = vialColor.toLowerCase();
+    // Shelf / preview: liquid at 70% over the glass cell; hero: 80%.
+    const shelfLiquid = over(color, 0.7, glassOverSurface);
+    const heroLiquid = over(color, 0.8, glassOverInk);
+    // The liquid carries a white highlight at the top (up to 28%); check the brightest band too.
+    const highlight = over('#ffffff', 0.28, heroLiquid);
+    const layers = [
+      { label: 'atomic number', fg: t('muted'), chip: 0.8, under: [glassOverSurface, shelfLiquid] },
+      { label: 'symbol', fg, chip: 0.7, under: [glassOverSurface, shelfLiquid] },
+      { label: 'live price', fg: t('accent'), chip: 0.8, under: [glassOverSurface, shelfLiquid] },
+      { label: 'hero symbol', fg, chip: 0.75, under: [heroLiquid, highlight] },
+    ];
+    for (const { label, fg: text, chip, under } of layers) {
+      for (const u of under) {
+        out.push({ where: `Vial ${symbol} ${label}`, fg: text, bg: over(ink, chip, u), min: 4.5 });
       }
     }
   }
@@ -128,16 +140,16 @@ function sources(dir: string): string[] {
 }
 
 describe('contrast of used colour pairings (Req 6.1, 6.7)', () => {
-  it('reads a sensible flicker minimum and glass alpha from globals.css', () => {
-    expect(minFlickerOpacity).toBeGreaterThan(0.5);
-    expect(minFlickerOpacity).toBeLessThan(1);
+  it('reads glass and card alphas from globals.css', () => {
     expect(glassAlpha).toBeGreaterThan(0);
+    expect(glassAlpha).toBeLessThan(0.2);
+    expect(cardAlpha).toBeGreaterThan(0.5);
   });
 
-  it.each(TEXT_TOKENS.flatMap((fg) => ['night', 'crypt', 'abyss'].map((bg) => [fg, bg])))(
+  it.each(ON_DARK.flatMap((f) => BACKGROUNDS.map((bg) => [f, bg])))(
     'text-%s on bg-%s ≥ 4.5:1',
-    (fg, bg) => {
-      expect(contrastRatio(t(fg), t(bg))).toBeGreaterThanOrEqual(4.5);
+    (f, bg) => {
+      expect(contrastRatio(t(f), t(bg))).toBeGreaterThanOrEqual(4.5);
     },
   );
 
@@ -151,10 +163,10 @@ describe('contrast of used colour pairings (Req 6.1, 6.7)', () => {
     const offenders: string[] = [];
     for (const file of sources(SRC)) {
       const code = readFileSync(file, 'utf8');
-      for (const m of code.matchAll(/(?:^|[\s"'`:])(?:text|fill)-([a-z]+(?:-\d+)?|\[#[^\]]+\])(?:\/\d+)?(?=[\s"'`])/g)) {
+      for (const m of code.matchAll(/(?:^|[\s"'`:])(?:text|fill)-([a-z]+(?:-[a-z0-9]+)*|\[#[^\]]+\])(?:\/\d+)?(?=[\s"'`])/g)) {
         const name = m[1];
-        // Skip size/alignment utilities (text-sm, text-right, text-[0.5rem] …).
-        if (/^(xs|sm|base|lg|[2-9]?xl|left|right|center|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip|none)$/.test(name)) continue;
+        // Skip size/alignment utilities (text-sm, text-right, text-[0.5rem] …) and gradient text.
+        if (/^(xs|sm|base|lg|[2-9]?xl|left|right|center|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip|none|gradient)$/.test(name)) continue;
         if (!allowed.has(name)) offenders.push(`${file.slice(SRC.length)}: ${m[0].trim()}`);
       }
     }
@@ -165,11 +177,10 @@ describe('contrast of used colour pairings (Req 6.1, 6.7)', () => {
     const offenders: string[] = [];
     for (const file of sources(SRC)) {
       const code = readFileSync(file, 'utf8');
-      for (const m of code.matchAll(/\bbg-(?:\[#[0-9a-fA-F]+\]|(?:amber|red|gray|zinc|neutral|stone|slate|white|black)\b[^\s"'`]*)/g)) {
+      for (const m of code.matchAll(/\bbg-(?:\[#[0-9a-fA-F]+\]|(?:amber|yellow|orange|brown|red|gray|zinc|neutral|stone|slate|white|black)\b[^\s"'`]*)/g)) {
         offenders.push(`${file.slice(SRC.length)}: ${m[0]}`);
       }
     }
-    // The cork stopper is a tiny decorative swatch with no text on it.
-    expect(offenders.filter((o) => !o.includes('Vial.tsx: bg-[#8a5a2b]'))).toEqual([]);
+    expect(offenders).toEqual([]);
   });
 });

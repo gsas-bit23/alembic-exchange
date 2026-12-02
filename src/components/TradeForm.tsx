@@ -139,8 +139,12 @@ export function TradeForm({
 
   const sideButton = (value: TradeSide, label: string) => (
     <label
-      className={`flex-1 cursor-pointer rounded px-3 py-1.5 text-center font-display text-sm tracking-wide has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-candle ${
-        side === value ? 'bg-soot text-candle' : 'text-ash hover:text-bone'
+      className={`flex-1 cursor-pointer rounded-lg px-3 py-1.5 text-center font-display text-sm font-semibold transition-colors duration-200 motion-reduce:transition-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
+        side === value
+          ? value === 'buy'
+            ? 'bg-raised text-gain ring-1 ring-gain/40'
+            : 'bg-raised text-loss ring-1 ring-loss/40'
+          : 'text-faint hover:text-muted'
       }`}
     >
       <input
@@ -163,16 +167,16 @@ export function TradeForm({
       onSubmit={handleSubmit}
       noValidate
       aria-label={`Trade ${symbol}`}
-      className="flex flex-col gap-3 rounded border border-brass bg-crypt p-4 text-parchment"
+      className="flex flex-col gap-4 rounded-xl border border-line bg-elevated/70 p-4 text-fg"
     >
-      <fieldset className="flex gap-1 rounded border border-brass p-1">
+      <fieldset className="flex gap-1 rounded-xl border border-line bg-ink/60 p-1">
         <legend className="sr-only">Order type</legend>
         {sideButton('buy', 'Buy')}
         {sideButton('sell', 'Sell')}
       </fieldset>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor={qtyId} className="text-sm text-bone">
+        <label htmlFor={qtyId} className="text-sm text-muted">
           Quantity (kg)
         </label>
         <input
@@ -189,32 +193,32 @@ export function TradeForm({
           disabled={!canPrice}
           aria-invalid={reason === INVALID_QTY_MESSAGE || undefined}
           aria-describedby={message ? reasonId : undefined}
-          className="rounded border border-brass bg-abyss px-2 py-1.5 text-parchment placeholder:text-dust focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-candle disabled:cursor-not-allowed"
+          className="rounded-lg border border-line-strong bg-ink px-3 py-2 font-mono text-fg placeholder:text-faint focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent disabled:cursor-not-allowed"
           placeholder="0.00"
         />
-        <p className="text-xs text-ash">
+        <p className="text-xs text-faint">
           You hold <span data-testid="trade-holding">{holding} kg</span> · Purse{' '}
           <span data-testid="trade-purse">{formatPurse(purse)}</span>
         </p>
       </div>
 
       <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm" aria-label="Order preview">
-        <dt className="text-ash">Subtotal</dt>
-        <dd data-testid="trade-subtotal" className="text-right text-bone">
+        <dt className="text-faint">Subtotal</dt>
+        <dd data-testid="trade-subtotal" className="text-right font-mono text-muted">
           {formatPurse(preview?.subtotal ?? 0)}
         </dd>
-        <dt className="text-ash">Fee ({(FEE_RATE * 100).toFixed(1)}%)</dt>
-        <dd data-testid="trade-fee" className="text-right text-bone">
+        <dt className="text-faint">Fee ({(FEE_RATE * 100).toFixed(1)}%)</dt>
+        <dd data-testid="trade-fee" className="text-right font-mono text-muted">
           {formatPurse(preview?.fee ?? 0)}
         </dd>
-        <dt className="font-semibold text-bone">{side === 'buy' ? 'Total cost' : 'Net proceeds'}</dt>
-        <dd data-testid="trade-total" className="text-right font-semibold text-candle">
+        <dt className="font-semibold text-muted">{side === 'buy' ? 'Total cost' : 'Net proceeds'}</dt>
+        <dd data-testid="trade-total" className="text-right font-mono font-semibold text-accent">
           {formatPurse(preview?.total ?? 0)}
         </dd>
       </dl>
 
       {message && (
-        <p id={reasonId} data-testid="trade-reason" className="text-sm text-blood">
+        <p id={reasonId} data-testid="trade-reason" className="text-sm text-loss">
           {message}
         </p>
       )}
@@ -223,7 +227,7 @@ export function TradeForm({
         type="submit"
         disabled={disabled}
         aria-describedby={message ? reasonId : undefined}
-        className="rounded border border-candle bg-soot px-3 py-2 font-display tracking-wide text-candle hover:text-flame focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-candle disabled:cursor-not-allowed disabled:border-soot disabled:bg-crypt disabled:text-dust"
+        className="rounded-xl bg-accent px-3 py-2.5 font-display font-semibold text-on-accent shadow-accent transition-[background-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-accent-bright active:translate-y-0 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-raised disabled:text-faint disabled:shadow-none"
       >
         {side === 'buy' ? `Confirm buy of ${symbol}` : `Confirm sell of ${symbol}`}
       </button>

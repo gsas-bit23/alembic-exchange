@@ -195,7 +195,7 @@ describe('VialGrid keyboard navigation', () => {
     expect(onOpen).toHaveBeenCalledTimes(2);
   });
 
-  it('renders a solid 2px candle focus outline on cells', () => {
+  it('renders a solid 2px accent focus outline on cells', () => {
     const { container } = render(
       <VialGrid elements={ELEMENTS} livePrice={livePrice} onOpen={() => {}} />
     );
@@ -203,7 +203,7 @@ describe('VialGrid keyboard navigation', () => {
     for (const c of [
       'focus-visible:outline-solid',
       'focus-visible:outline-2',
-      'focus-visible:outline-candle',
+      'focus-visible:outline-accent',
     ]) {
       expect(classes).toContain(c);
     }

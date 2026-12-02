@@ -8,10 +8,10 @@ import { TradeHistory } from './TradeHistory';
 
 export function PortfolioClient() {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    <div className="flex w-full flex-col gap-8">
       <section aria-labelledby="holdings-heading" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="holdings-heading" className="font-display text-xl text-candle">
+          <h2 id="holdings-heading" className="font-display text-2xl font-semibold text-fg">
             Your Vials
           </h2>
           <ResetAccountButton />

@@ -26,13 +26,13 @@ export function VialGridSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      className="mx-auto w-full max-w-6xl p-2"
+      className="card-glass w-full overflow-x-auto rounded-2xl p-3 sm:p-4"
       data-testid="vial-grid-skeleton"
     >
       <p className="sr-only">Loading the vial shelf…</p>
       <div
         aria-hidden="true"
-        className="grid gap-1"
+        className="grid min-w-[40rem] gap-1"
         style={{
           gridTemplateColumns: 'repeat(18, minmax(0, 1fr))',
           gridTemplateRows: 'repeat(7, auto) 0.75rem repeat(2, auto)',
@@ -42,7 +42,7 @@ export function VialGridSkeleton() {
           <div
             key={`${row}-${col}`}
             data-skeleton-cell=""
-            className="aspect-[3/4] animate-pulse rounded-md border border-soot bg-glass motion-reduce:animate-none"
+            className="aspect-[3/4] animate-pulse rounded-md border border-line bg-glass motion-reduce:animate-none"
             style={{ gridColumn: col, gridRow: row }}
           />
         ))}

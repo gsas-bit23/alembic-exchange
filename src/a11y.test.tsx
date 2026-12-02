@@ -8,6 +8,8 @@ import axe from 'axe-core';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import Home from '@/app/page';
+import ExchangePage from '@/app/exchange/page';
+import NotFound from '@/app/not-found';
 import PortfolioPage from '@/app/portfolio/page';
 import AboutPage from '@/app/about/page';
 import { Header } from '@/components/Header';
@@ -59,14 +61,20 @@ beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
 describe('axe audit (Req 6.8–6.10)', () => {
-  it('home page after mount has no violations', async () => {
+  it('landing page has no violations', async () => {
     render(<Shell><Home /></Shell>);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Alembic Exchange');
+    expect(await violations()).toEqual([]);
+  });
+
+  it('exchange page after mount has no violations', async () => {
+    render(<Shell><ExchangePage /></Shell>);
     expect(screen.getByRole('grid')).toBeTruthy();
     expect(await violations()).toEqual([]);
   });
 
-  it('home page with the element drawer open has no violations', async () => {
-    const { container } = render(<Shell><Home /></Shell>);
+  it('exchange page with the element drawer open has no violations', async () => {
+    const { container } = render(<Shell><ExchangePage /></Shell>);
     const cu = container.querySelector<HTMLElement>('[data-symbol="Cu"]')!;
     cu.focus();
     fireEvent.keyDown(cu, { key: 'Enter' });
@@ -94,9 +102,9 @@ describe('axe audit (Req 6.8–6.10)', () => {
 
   it('completes a buy using only the keyboard (Req 6.9, 6.10)', async () => {
     const user = userEvent.setup();
-    render(<Shell><Home /></Shell>);
+    render(<Shell><ExchangePage /></Shell>);
     // Tab past the header controls into the grid's single tab stop (H).
-    for (let i = 0; i < 10 && document.activeElement?.getAttribute('role') !== 'gridcell'; i++) {
+    for (let i = 0; i < 15 && document.activeElement?.getAttribute('role') !== 'gridcell'; i++) {
       await user.tab();
     }
     expect(document.activeElement?.getAttribute('data-symbol')).toBe('H');
@@ -120,6 +128,11 @@ describe('axe audit (Req 6.8–6.10)', () => {
 
   it('about page has no violations', async () => {
     render(<Shell><AboutPage /></Shell>);
+    expect(await violations()).toEqual([]);
+  });
+
+  it('404 page has no violations', async () => {
+    render(<Shell><NotFound /></Shell>);
     expect(await violations()).toEqual([]);
   });
 });

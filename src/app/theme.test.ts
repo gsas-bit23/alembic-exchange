@@ -1,24 +1,24 @@
 // @vitest-environment node
+// Spectral Apothecary design system checks (Req 6.1–6.4, 6.6; redesign R1, R3.7).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(fileURLToPath(new URL('./globals.css', import.meta.url)), 'utf8');
+const layout = readFileSync(fileURLToPath(new URL('./layout.tsx', import.meta.url)), 'utf8');
 
-const BASE = '#1a1008';
+const BASE = '#060a1a';
 const TEXT_TOKENS = [
-  'parchment',
-  'bone',
-  'ash',
-  'dust',
-  'candle',
-  'flame',
-  'ember',
-  'verdigris',
-  'blood',
-  'wisp',
+  'fg',
+  'muted',
+  'faint',
+  'accent',
+  'accent-bright',
+  'spirit',
+  'gain',
+  'loss',
 ] as const;
-const BG_TOKENS = ['night', 'crypt', 'abyss'] as const;
+const BG_TOKENS = ['ink', 'surface', 'elevated', 'raised'] as const;
 
 function token(name: string): string {
   const m = css.match(new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{6})`));
@@ -39,6 +39,20 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/** HSL hue (0–360) and saturation (0–1) of a hex colour. */
+function hueSat(hex: string): { hue: number; sat: number } {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  if (d === 0) return { hue: 0, sat: 0 };
+  const l = (max + min) / 2;
+  const sat = d / (1 - Math.abs(2 * l - 1));
+  let hue = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  hue *= 60;
+  return { hue: hue < 0 ? hue + 360 : hue, sat };
+}
+
 /** Extract the body of `@keyframes <name> { ... }` with brace matching. */
 function keyframes(name: string): string {
   const start = css.indexOf(`@keyframes ${name}`);
@@ -51,15 +65,20 @@ function keyframes(name: string): string {
   throw new Error('unbalanced braces');
 }
 
-describe('candlelit theme (Req 6.1)', () => {
-  it('anchors the base background on #1a1008', () => {
-    expect(token('night')).toBe(BASE);
+describe('spectral palette (Req 6.1, R1)', () => {
+  it('anchors the base background on midnight navy #060a1a', () => {
+    expect(token('ink')).toBe(BASE);
   });
 
-  it('uses no background lighter than #1a1008', () => {
+  it('keeps every background dark, stepping from navy toward violet', () => {
     for (const bg of BG_TOKENS) {
-      expect(luminance(token(bg))).toBeLessThanOrEqual(luminance(BASE));
+      expect(luminance(token(bg))).toBeLessThan(0.03);
     }
+    // The lightest surface leans violet (blue > red > green), not brown.
+    const raised = token('raised');
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(raised.slice(i, i + 2), 16));
+    expect(b).toBeGreaterThan(r);
+    expect(r).toBeGreaterThan(g);
   });
 
   it.each(TEXT_TOKENS)('text colour %s meets 4.5:1 against every background', (name) => {
@@ -67,19 +86,43 @@ describe('candlelit theme (Req 6.1)', () => {
       expect(contrast(token(name), token(bg))).toBeGreaterThanOrEqual(4.5);
     }
   });
+
+  it('text on the primary button (on-accent on accent) meets 4.5:1', () => {
+    expect(contrast(token('on-accent'), token('accent'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token('on-accent'), token('accent-bright'))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token('on-accent'), token('spirit'))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('uses the spectral accents: ghostly cyan, potion violet and toxic green', () => {
+    expect(token('accent')).toBe('#22d3ee');
+    expect(token('spirit')).toBe('#c084fc');
+    expect(token('gain')).toBe('#34d399');
+  });
+
+  it('drops the brown/yellow palette entirely (no saturated hue in 20°–65°)', () => {
+    const offenders = [...css.matchAll(/--color-([a-z-]+):\s*(#[0-9a-fA-F]{6})/g)]
+      .map(([, name, hex]) => ({ name, ...hueSat(hex.toLowerCase()) }))
+      .filter(({ hue, sat }) => sat > 0.15 && hue >= 20 && hue <= 65)
+      .map(({ name }) => name);
+    expect(offenders).toEqual([]);
+  });
 });
 
-describe('animations (Req 6.2, 6.3, 6.6)', () => {
+describe('animations (Req 6.2, 6.3, 6.6, R1.5)', () => {
   it('defines bubbling animation tokens', () => {
     expect(css).toMatch(/--animate-bubble:\s*bubble\b[^;]*infinite/);
     keyframes('bubble');
   });
 
-  it('flicker keyframes have at least three opacity and shadow steps', () => {
+  it('flicker keyframes have at least three distinct glow steps', () => {
     const body = keyframes('flicker');
     expect(css).toMatch(/--animate-flicker:\s*flicker\b[^;]*infinite/);
-    expect(new Set(body.match(/opacity:\s*[\d.]+/g)).size).toBeGreaterThanOrEqual(3);
     expect(new Set(body.match(/box-shadow:\s*[^;]+/g)).size).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(['fog', 'drift', 'rise', 'rune', 'float'])('defines the %s haunted-lab animation', (name) => {
+    expect(css).toMatch(new RegExp(`--animate-${name}:\\s*${name}\\b`));
+    keyframes(name);
   });
 
   it('disables all keyframe animations under prefers-reduced-motion with a static glow', () => {
@@ -92,9 +135,17 @@ describe('animations (Req 6.2, 6.3, 6.6)', () => {
   });
 });
 
-describe('fonts (Req 6.4)', () => {
-  it('maps display to Cinzel and sans to Inter via next/font variables', () => {
-    expect(css).toMatch(/--font-display:\s*var\(--font-cinzel\)/);
-    expect(css).toMatch(/--font-sans:\s*var\(--font-inter\)/);
+describe('fonts (Req 6.4, R1.4)', () => {
+  it('maps display to Inter Tight, sans to Inter and mono to Geist Mono', () => {
+    expect(css).toMatch(/--font-display:\s*"Inter Tight"/);
+    expect(css).toMatch(/--font-sans:\s*"Inter"/);
+    expect(css).toMatch(/--font-mono:\s*"Geist Mono"/);
+  });
+
+  it('self-hosts every face via @fontsource (no runtime font requests)', () => {
+    for (const pkg of ['@fontsource/inter/', '@fontsource/inter-tight/', '@fontsource/geist-mono/']) {
+      expect(layout).toContain(pkg);
+    }
+    expect(layout).not.toMatch(/next\/font\/google|fonts\.googleapis/);
   });
 });

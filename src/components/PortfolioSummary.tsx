@@ -17,9 +17,9 @@ export function formatPnl(pnl: number): { text: string; tone: 'gain' | 'loss' | 
 }
 
 const TONE_CLASS = {
-  gain: 'text-verdigris',
-  loss: 'text-blood',
-  flat: 'text-bone',
+  gain: 'text-gain',
+  loss: 'text-loss',
+  flat: 'text-muted',
 } as const;
 
 export function PortfolioSummary() {
@@ -40,43 +40,43 @@ export function PortfolioSummary() {
   return (
     <section
       aria-labelledby="portfolio-summary-heading"
-      className="mx-auto w-full max-w-6xl rounded-md border border-soot bg-crypt p-4"
+      className="card-glass w-full rounded-2xl p-5"
       data-testid="portfolio-summary"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="portfolio-summary-heading" className="font-display text-lg text-candle">
+        <h2 id="portfolio-summary-heading" className="font-display text-lg font-semibold text-fg">
           Your Satchel
         </h2>
         <Link
           href="/portfolio"
-          className="text-sm text-parchment underline underline-offset-4 hover:text-candle focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-candle"
+          className="rounded text-sm font-medium text-accent underline-offset-4 hover:text-accent-bright hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           View portfolio &amp; trade history
         </Link>
       </div>
-      <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div>
-          <dt className="text-xs uppercase tracking-wide text-ash">Purse</dt>
-          <dd className="font-display text-parchment" data-testid="summary-purse">
+      <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="rounded-xl border border-line bg-elevated/60 p-3 transition-colors duration-200 hover:border-line-strong motion-reduce:transition-none">
+          <dt className="text-xs font-medium uppercase tracking-wider text-faint">Purse</dt>
+          <dd className="mt-1 font-mono text-fg" data-testid="summary-purse">
             {formatPurse(purse)}
           </dd>
         </div>
-        <div>
-          <dt className="text-xs uppercase tracking-wide text-ash">Holdings</dt>
-          <dd className="font-display text-parchment" data-testid="summary-holdings">
+        <div className="rounded-xl border border-line bg-elevated/60 p-3 transition-colors duration-200 hover:border-line-strong motion-reduce:transition-none">
+          <dt className="text-xs font-medium uppercase tracking-wider text-faint">Holdings</dt>
+          <dd className="mt-1 font-mono text-fg" data-testid="summary-holdings">
             {portfolio.length} {portfolio.length === 1 ? 'vial' : 'vials'}
           </dd>
         </div>
-        <div>
-          <dt className="text-xs uppercase tracking-wide text-ash">Portfolio value</dt>
-          <dd className="font-display text-parchment" data-testid="summary-value">
+        <div className="rounded-xl border border-line bg-elevated/60 p-3 transition-colors duration-200 hover:border-line-strong motion-reduce:transition-none">
+          <dt className="text-xs font-medium uppercase tracking-wider text-faint">Portfolio value</dt>
+          <dd className="mt-1 font-mono text-fg" data-testid="summary-value">
             {formatPurse(value)}
           </dd>
         </div>
-        <div>
-          <dt className="text-xs uppercase tracking-wide text-ash">Unrealised P&amp;L</dt>
+        <div className="rounded-xl border border-line bg-elevated/60 p-3 transition-colors duration-200 hover:border-line-strong motion-reduce:transition-none">
+          <dt className="text-xs font-medium uppercase tracking-wider text-faint">Unrealised P&amp;L</dt>
           <dd
-            className={`font-display ${TONE_CLASS[pnl.tone]}`}
+            className={`mt-1 font-mono ${TONE_CLASS[pnl.tone]}`}
             data-testid="summary-pnl"
             data-tone={pnl.tone}
           >

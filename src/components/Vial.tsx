@@ -1,8 +1,8 @@
 'use client';
 
 // A single periodic-table cell rendered as a glass vial (Req 1.2–1.5).
-// Tradable: coloured liquid fill, rising bubbles, glowing border, live price.
-// Corked: dimmed glass, cork stopper, no liquid, tooltip with the cork reason
+// Tradable: coloured potion fill, rising bubbles, spectral flicker glow, live
+// price, hover lift. Corked: dimmed glass, sealed stopper, no liquid, tooltip with the cork reason
 // on hover or focus. Keyboard roving focus (arrow keys, Home/End, Enter/Space)
 // is owned by VialGrid; this component only accepts `tabIndex`, `ref` and `onFocus`.
 
@@ -71,13 +71,16 @@ export function Vial({
       className={[
         'group relative flex aspect-[3/4] min-w-0 select-none flex-col items-center justify-between',
         'rounded-b-xl rounded-t-md border px-0.5 pb-0.5 pt-1 font-sans leading-none',
+        'transition-[transform,border-color] duration-200 ease-out motion-reduce:transition-none',
         // Tailwind v4: outline-none sets --tw-outline-style:none, which outline-2
         // inherits, so outline-solid is required for the 2px ring to render (Req 6.7).
-        'outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-candle',
+        'outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
         tradable
-          ? 'vial-tradable animate-flicker border-brass bg-glass motion-reduce:glow-static'
-          : 'vial-corked border-soot bg-crypt',
-        openable ? 'cursor-pointer' : 'cursor-default',
+          ? 'vial-tradable animate-flicker border-line-strong bg-glass motion-reduce:glow-static'
+          : 'vial-corked border-line/70 bg-surface/60',
+        openable
+          ? 'cursor-pointer hover:-translate-y-0.5 hover:border-accent/70 focus-visible:-translate-y-0.5'
+          : 'cursor-default',
       ].join(' ')}
       onClick={openable ? () => onOpen(element) : undefined}
       onMouseEnter={() => setHovered(true)}
@@ -100,12 +103,15 @@ export function Vial({
           aria-hidden="true"
           data-liquid=""
           className="vial-liquid pointer-events-none absolute inset-x-0 bottom-0 h-3/5 overflow-hidden rounded-b-xl opacity-70"
-          style={{ backgroundColor: element.vialColor }}
+          style={{
+            backgroundColor: element.vialColor,
+            backgroundImage: 'linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 45%)',
+          }}
         >
-          <span className="absolute inset-x-0 top-0 h-1 animate-liquid bg-parchment/30 motion-reduce:animate-none" />
-          <span className="absolute bottom-0 left-1/4 size-1 animate-bubble rounded-full bg-parchment/60 motion-reduce:hidden" />
+          <span className="absolute inset-x-0 top-0 h-1 animate-liquid bg-fg/30 motion-reduce:animate-none" />
+          <span className="absolute bottom-0 left-1/4 size-1 animate-bubble rounded-full bg-fg/60 motion-reduce:hidden" />
           <span
-            className="absolute bottom-0 left-2/3 size-1 animate-bubble rounded-full bg-parchment/60 motion-reduce:hidden"
+            className="absolute bottom-0 left-2/3 size-1 animate-bubble rounded-full bg-fg/60 motion-reduce:hidden"
             style={{ animationDelay: '1.4s' }}
           />
         </span>
@@ -113,7 +119,7 @@ export function Vial({
         <span
           aria-hidden="true"
           data-cork=""
-          className="vial-cork absolute -top-1 left-1/2 h-1.5 w-1/3 -translate-x-1/2 rounded-sm border border-soot bg-[#8a5a2b]"
+          className="vial-cork absolute -top-1 left-1/2 h-1.5 w-1/3 -translate-x-1/2 rounded-sm border border-line bg-line-strong"
         />
       )}
 
@@ -121,8 +127,8 @@ export function Vial({
         aria-hidden="true"
         className={[
           'relative self-start pl-0.5 text-[0.55rem]',
-          // Tradable: chip keeps ≥ 4.5:1 over bright liquid and at the flicker's 0.78 opacity.
-          tradable ? 'rounded bg-night/80 pr-0.5 text-bone' : 'text-dust',
+          // Tradable: chip keeps ≥ 4.5:1 over bright liquid (src/a11y.contrast.test.ts).
+          tradable ? 'rounded bg-ink/80 pr-0.5 font-mono text-muted' : 'font-mono text-faint',
         ].join(' ')}
       >
         {element.number}
@@ -130,8 +136,8 @@ export function Vial({
       <span
         aria-hidden="true"
         className={[
-          'relative rounded px-0.5 font-display text-sm sm:text-base',
-          tradable ? 'bg-night/70 font-semibold text-parchment' : 'text-dust',
+          'relative rounded px-0.5 font-display text-sm tracking-tight sm:text-base',
+          tradable ? 'bg-ink/70 font-semibold text-fg' : 'text-faint',
         ].join(' ')}
       >
         {element.symbol}
@@ -140,7 +146,7 @@ export function Vial({
         <span
           aria-hidden="true"
           data-live-price=""
-          className="relative max-w-full truncate rounded bg-night/80 px-0.5 text-[0.5rem] tabular-nums text-candle"
+          className="relative max-w-full truncate rounded bg-ink/80 px-0.5 font-mono text-[0.5rem] tabular-nums text-accent"
         >
           {priceText}
         </span>
@@ -153,7 +159,7 @@ export function Vial({
           id={tooltipId}
           role="tooltip"
           hidden={!showTooltip}
-          className="absolute bottom-full left-1/2 z-20 mb-1 w-40 -translate-x-1/2 rounded-md border border-brass bg-abyss p-2 text-center text-xs leading-snug text-bone shadow-lg"
+          className="absolute bottom-full left-1/2 z-20 mb-1 w-40 -translate-x-1/2 rounded-lg border border-line-strong bg-ink p-2 text-center text-xs leading-snug text-muted shadow-lg"
         >
           {element.name} is corked: {corkReason}
         </span>

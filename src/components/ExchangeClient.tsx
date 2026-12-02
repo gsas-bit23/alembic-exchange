@@ -1,5 +1,5 @@
 'use client';
-// Interactive part of the home page: vial grid, element drawer wiring and the
+// Interactive part of the exchange page: vial grid, element drawer wiring and the
 // portfolio summary. Shows the static skeleton until mounted so the server
 // HTML has meaningful content before client JS runs (Req 10.4).
 import { useCallback, useState, useSyncExternalStore } from 'react';
@@ -19,7 +19,7 @@ function useMounted(): boolean {
   );
 }
 
-export function HomeClient() {
+export function ExchangeClient() {
   const mounted = useMounted();
   const [openSymbol, setOpenSymbol] = useState<string | null>(null);
   // Keep the last symbol while the drawer slides closed.
@@ -36,12 +36,10 @@ export function HomeClient() {
   return (
     <>
       <MarketVialGrid onOpen={handleOpen} />
-      <div className="px-2">
-        <PortfolioSummary />
-      </div>
+      <PortfolioSummary />
       <ElementDrawer symbol={drawerSymbol} open={openSymbol !== null} onClose={handleClose} />
     </>
   );
 }
 
-export default HomeClient;
+export default ExchangeClient;

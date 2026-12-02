@@ -1,59 +1,83 @@
 @import "tailwindcss";
 
 /*
- * Alembic Exchange — candlelit apothecary theme (Req 6.1–6.4, 6.6).
+ * Alembic Exchange — "Spectral Apothecary" design system (redesign spec R1, R3).
  *
- * Background rule (Req 6.1): no background is lighter than #1a1008. `night`
- * is the base; `crypt` and `abyss` are darker panels/overlays, so every text
- * colour below has *at least* the listed contrast on any themed background.
+ * A haunted alchemist's market for Kiroween, re-lit: midnight navy fading into
+ * deep potion violet, with glowing spectral accents — ghostly cyan, potion
+ * violet and a touch of toxic green — plus drifting fog, bubbling particles,
+ * glowing runes and periodic-table tiles that flicker in on scroll.
  *
- * WCAG 2.x contrast ratios of text colours vs #1a1008 (AA requires ≥ 4.5:1).
- * Verified by src/app/theme.test.ts, which re-computes them from this file.
+ * No brown or yellow: src/app/theme.test.ts rejects any --color-* token whose
+ * hue lies between 20° and 65° (the retired candlelit palette).
  *
- *   parchment  #f3e6c8  15.13:1   primary body text
- *   bone       #d9c39a  10.90:1   secondary text
- *   ash        #b89f78   7.37:1   muted text, captions
- *   dust       #9a8466   5.23:1   faintest permitted text (corked labels)
- *   candle     #f5c26b  11.42:1   gold crowns, accents, focus ring
- *   flame      #e8a04a   8.52:1   hover/active accent
- *   ember      #e07b3c   6.30:1   warnings
- *   verdigris  #8fd4b0  10.89:1   gains / positive P&L
- *   blood      #ef7b6b   6.88:1   losses / errors
- *   wisp       #c9a7e8   9.07:1   simulated-market label, spectral accents
+ * Backgrounds, darkest to lightest. Every text colour must reach 4.5:1 on
+ * *all four* (checked by src/app/theme.test.ts and src/a11y.contrast.test.ts).
+ *
+ *   ink       #060a1a   midnight navy page background
+ *   surface   #0c0d26   cards, panels, drawer
+ *   elevated  #130f33   nested panels, inputs
+ *   raised    #1c1442   deep violet: secondary buttons, selected chips
+ *
+ * Text colours — contrast vs ink / vs raised (worst case):
+ *
+ *   fg            #f1ecff  17.06 / 14.81   primary text (moonlight)
+ *   muted         #b9b2dc   9.82 /  8.52   secondary text
+ *   faint         #8f88bd   6.03 /  5.23   captions, corked labels
+ *   accent        #22d3ee  10.90 /  9.46   ghostly cyan: links, prices, focus ring
+ *   accent-bright #67e8f9  13.59 / 11.80   hover accent
+ *   spirit        #c084fc   7.45 /  6.47   potion violet: simulated-market label
+ *   gain          #34d399  10.25 /  8.89   toxic green: gains / positive P&L
+ *   loss          #fb7185   7.32 /  6.35   losses / errors / warnings
+ *   on-accent     #050314  11.29 on accent (text on primary buttons)
  */
 @theme {
-  /* Backgrounds (never lighter than #1a1008) */
-  --color-night: #1a1008;
-  --color-crypt: #120b05;
-  --color-abyss: #0b0703;
+  /* Backgrounds */
+  --color-ink: #060a1a;
+  --color-surface: #0c0d26;
+  --color-elevated: #130f33;
+  --color-raised: #1c1442;
 
-  /* Text / foreground (each ≥ 4.5:1 on #1a1008, see table above) */
-  --color-parchment: #f3e6c8;
-  --color-bone: #d9c39a;
-  --color-ash: #b89f78;
-  --color-dust: #9a8466;
-  --color-candle: #f5c26b;
-  --color-flame: #e8a04a;
-  --color-ember: #e07b3c;
-  --color-verdigris: #8fd4b0;
-  --color-blood: #ef7b6b;
-  --color-wisp: #c9a7e8;
+  /* Text / foreground */
+  --color-fg: #f1ecff;
+  --color-muted: #b9b2dc;
+  --color-faint: #8f88bd;
+  --color-accent: #22d3ee;
+  --color-accent-bright: #67e8f9;
+  --color-spirit: #c084fc;
+  --color-gain: #34d399;
+  --color-loss: #fb7185;
+  --color-on-accent: #050314;
 
-  /* Decorative only (borders, glass, glow) — never used for text */
-  --color-brass: #6b4a22;
-  --color-soot: #3a2814;
-  --color-glass: rgb(243 230 200 / 0.08);
+  /* Decorative only (borders, glass, glow, fog) — never used for text */
+  --color-line: #221d4d;
+  --color-line-strong: #3a2f78;
+  --color-glass: rgb(241 236 255 / 0.05);
 
-  /* Candle glow used by the flicker animation and its static fallback.
-     Components may override `--vial-glow` per vial with the element's vialColor. */
-  --shadow-glow: 0 0 10px 2px var(--vial-glow, rgb(245 194 107 / 0.55));
-  --shadow-glow-dim: 0 0 4px 1px var(--vial-glow, rgb(245 194 107 / 0.3));
-  --shadow-glow-bright: 0 0 18px 5px var(--vial-glow, rgb(245 194 107 / 0.75));
+  /* Fonts (self-hosted via @fontsource, imported in src/app/layout.tsx) */
+  --font-display: "Inter Tight", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Animations (Req 6.2, 6.3) */
+  /* Spectral glows. Vials override `--vial-glow` with their element's vialColor. */
+  --shadow-glow: 0 0 14px 1px var(--vial-glow, rgb(34 211 238 / 0.45));
+  --shadow-glow-dim: 0 0 5px 0 var(--vial-glow, rgb(34 211 238 / 0.25));
+  --shadow-glow-bright: 0 0 22px 4px var(--vial-glow, rgb(34 211 238 / 0.6));
+  --shadow-card: 0 1px 0 0 rgb(241 236 255 / 0.05) inset, 0 24px 60px -28px rgb(0 0 0 / 0.85);
+  --shadow-accent: 0 10px 40px -10px rgb(34 211 238 / 0.55);
+  --shadow-spirit: 0 10px 50px -12px rgb(192 132 252 / 0.5);
+
+  /* CSS keyframe animations (React-driven motion uses the `motion` package) */
   --animate-bubble: bubble 3.2s ease-in infinite;
   --animate-liquid: liquid 4s ease-in-out infinite;
-  --animate-flicker: flicker 2.6s steps(1, end) infinite;
+  --animate-flicker: flicker 4.2s ease-in-out infinite;
+  --animate-fog: fog 38s ease-in-out infinite alternate;
+  --animate-drift: drift 22s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-rise: rise 14s linear infinite;
+  --animate-rune: rune 5s ease-in-out infinite;
+  --animate-sheen: sheen 7s linear infinite;
+  --animate-ping-soft: ping-soft 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
 
   /* Bubbles rise from the bottom of the liquid, swell, and pop near the top. */
   @keyframes bubble {
@@ -84,69 +108,241 @@
     }
   }
 
-  /* Candlelight flicker: five irregular opacity/shadow steps (Req 6.3 needs ≥ 3). */
+  /* Spectral flicker on lit vials: irregular glow steps. Shadow only, so the
+     vial's text never dims below its checked contrast. */
   @keyframes flicker {
     0% {
-      opacity: 1;
       box-shadow: var(--shadow-glow);
     }
     18% {
-      opacity: 0.82;
       box-shadow: var(--shadow-glow-dim);
     }
     37% {
-      opacity: 0.95;
       box-shadow: var(--shadow-glow-bright);
     }
     61% {
-      opacity: 0.78;
       box-shadow: var(--shadow-glow-dim);
     }
     83% {
-      opacity: 0.92;
       box-shadow: var(--shadow-glow);
     }
     100% {
-      opacity: 1;
       box-shadow: var(--shadow-glow);
+    }
+  }
+
+  /* Fog banks rolling slowly sideways. */
+  @keyframes fog {
+    0% {
+      transform: translate3d(-8%, 0, 0) scale(1);
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 0.9;
+    }
+    100% {
+      transform: translate3d(8%, -3%, 0) scale(1.12);
+      opacity: 0.6;
+    }
+  }
+
+  /* Glowing orbs (gradient mesh) wandering behind the hero. */
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    33% {
+      transform: translate3d(6%, -8%, 0) scale(1.08);
+    }
+    66% {
+      transform: translate3d(-5%, 6%, 0) scale(0.95);
+    }
+  }
+
+  /* Floating hero vials. */
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(var(--tilt, 0deg));
+    }
+    50% {
+      transform: translateY(-12px) rotate(var(--tilt, 0deg));
+    }
+  }
+
+  /* Potion bubbles drifting up through the hero. */
+  @keyframes rise {
+    0% {
+      transform: translate3d(0, 0, 0) scale(0.6);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.85;
+    }
+    50% {
+      transform: translate3d(12px, -55vh, 0) scale(1);
+    }
+    90% {
+      opacity: 0.5;
+    }
+    100% {
+      transform: translate3d(-8px, -110vh, 0) scale(1.15);
+      opacity: 0;
+    }
+  }
+
+  /* Alchemical runes breathing with a ghostly glow (decorative, aria-hidden). */
+  @keyframes rune {
+    0%,
+    100% {
+      opacity: 0.25;
+      filter: drop-shadow(0 0 0 transparent);
+    }
+    50% {
+      opacity: 0.7;
+      filter: drop-shadow(0 0 8px rgb(192 132 252 / 0.9));
+    }
+  }
+
+  /* Moving highlight across gradient borders and text. */
+  @keyframes sheen {
+    0% {
+      background-position: 0% 50%;
+    }
+    100% {
+      background-position: 200% 50%;
+    }
+  }
+
+  @keyframes ping-soft {
+    0% {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    80%,
+    100% {
+      transform: scale(2.4);
+      opacity: 0;
     }
   }
 }
 
-/* Font families wired to the next/font CSS variables from src/app/fonts.ts.
-   `inline` so the utilities resolve the variable where it is defined (<html>). */
-@theme inline {
-  --font-display: var(--font-cinzel), "Cinzel", Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    sans-serif;
-}
-
-/* Static glow equivalent, usable explicitly as `glow-static` or via `motion-reduce:glow-static`. */
+/* Static glow equivalent, usable as `glow-static` or `motion-reduce:glow-static`. */
 @utility glow-static {
   animation: none;
-  opacity: 1;
   box-shadow: var(--shadow-glow);
+}
+
+/* Ghostly cyan → potion violet gradient text. Both stops are AA text tokens. */
+@utility text-gradient {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-accent) 0%,
+    var(--color-accent-bright) 30%,
+    var(--color-spirit) 65%,
+    var(--color-accent) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Centred page container shared by every section. */
+@utility container-page {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* Translucent violet-tinted glass panel with a hairline border and depth. */
+@utility card-glass {
+  background-color: rgb(12 13 38 / 0.74);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-card);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* 1px spectral gradient border (content box painted with the surface colour). */
+@utility border-gradient {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    linear-gradient(
+        120deg,
+        rgb(34 211 238 / 0.75),
+        rgb(192 132 252 / 0.65),
+        rgb(52 211 153 / 0.35),
+        rgb(34 211 238 / 0.75)
+      )
+      border-box;
+  background-size: 100% 100%, 200% 100%;
+}
+
+/* Faint arcane grid behind the hero and page headers. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(rgb(192 132 252 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(192 132 252 / 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+}
+
+/* Soft fog bank: layered translucent radial clouds. */
+@utility fog-layer {
+  background:
+    radial-gradient(40% 60% at 20% 60%, rgb(192 132 252 / 0.16), transparent 70%),
+    radial-gradient(35% 50% at 70% 40%, rgb(34 211 238 / 0.12), transparent 70%),
+    radial-gradient(50% 70% at 50% 90%, rgb(241 236 255 / 0.07), transparent 70%);
+  filter: blur(30px);
 }
 
 @layer base {
   html {
     color-scheme: dark;
-    background-color: var(--color-night);
+    background-color: var(--color-ink);
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
   }
 
   body {
     min-height: 100dvh;
-    background-color: var(--color-night);
-    color: var(--color-parchment);
+    color: var(--color-fg);
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Midnight navy at the top fading into deep potion violet. */
+    background-color: var(--color-ink);
+    background-image:
+      radial-gradient(80% 50% at 50% -10%, rgb(34 211 238 / 0.08), transparent 60%),
+      linear-gradient(180deg, var(--color-ink) 0%, var(--color-surface) 45%, #110b2e 100%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background-color: rgb(192 132 252 / 0.35);
+    color: var(--color-fg);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 }
 
 /*
- * Reduced motion (Req 6.6): disable every keyframe animation (bubbling,
- * flicker, liquid) and the drawer slide transition, substituting static
- * equivalents — a solid glow for flickering vials and hidden bubbles.
- * Components may additionally use Tailwind's `motion-reduce:` variant.
+ * Reduced motion (Req 6.6, R3.7): disable every keyframe animation and CSS
+ * transition and substitute static equivalents — a solid glow for lit vials,
+ * hidden bubbles/particles, steady runes and fog. JS motion is handled by
+ * <MotionConfig reducedMotion="user"> plus useReducedMotion() in the primitives.
  */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -157,13 +353,17 @@
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
-
+  html {
+    scroll-behavior: auto;
+  }
   .animate-flicker {
-    opacity: 1 !important;
     box-shadow: var(--shadow-glow) !important;
   }
-
-  .animate-bubble {
+  .animate-bubble,
+  .animate-rise {
     opacity: 0 !important;
+  }
+  .animate-rune {
+    opacity: 0.45 !important;
   }
 }

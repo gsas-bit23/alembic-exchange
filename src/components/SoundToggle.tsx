@@ -4,6 +4,7 @@
 // MAX_VOLUME. The AudioContext is created lazily on the first click so we
 // respect browser autoplay policies and never touch Web Audio during render.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
 import {
   createAmbientDrone,
   DEFAULT_VOLUME,
@@ -43,7 +44,6 @@ export function SoundToggle() {
       clearTimeout(suspendTimer.current);
       suspendTimer.current = null;
     }
-
     if (on) {
       setOn(false);
       const ctx = ctxRef.current;
@@ -56,7 +56,6 @@ export function SoundToggle() {
       }
       return;
     }
-
     try {
       if (!ctxRef.current) {
         const Ctor = getAudioContextCtor();
@@ -84,11 +83,20 @@ export function SoundToggle() {
       title={supported ? SOUND_TOGGLE_LABEL : 'Ambient sound unavailable in this browser'}
       disabled={!supported}
       onClick={toggle}
-      className="inline-flex items-center gap-2 rounded border border-brass px-3 py-1 font-display text-sm text-parchment hover:text-candle focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-candle disabled:cursor-not-allowed disabled:text-dust"
+      className={[
+        'inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-200 motion-reduce:transition-none',
+        'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent',
+        'disabled:cursor-not-allowed disabled:text-faint',
+        on
+          ? 'border-accent/60 bg-accent/10 text-accent'
+          : 'border-line bg-surface/70 text-muted hover:border-line-strong hover:text-fg',
+      ].join(' ')}
     >
-      <span aria-hidden="true">{on ? '🔊' : '🔇'}</span>
-      <span aria-hidden="true">{SOUND_TOGGLE_LABEL}</span>
-      <span aria-hidden="true" data-testid="sound-toggle-state" className="text-xs uppercase">
+      <span aria-hidden="true">{on ? <Volume2 size={15} /> : <VolumeX size={15} />}</span>
+      <span aria-hidden="true" className="hidden md:inline">
+        Sound
+      </span>
+      <span aria-hidden="true" data-testid="sound-toggle-state" className="font-mono uppercase">
         {!supported ? 'n/a' : on ? 'on' : 'off'}
       </span>
     </button>

@@ -7,26 +7,35 @@ alembic-exchange/
 ├── .kiro/
 │   ├── hooks/                    # Agent hooks: accessibility-reminder, lint-on-save,
 │   │                             #   prices-source-sync, test-on-save (.json)
-│   ├── specs/alembic-exchange/   # Spec documents (requirements, design, tasks)
+│   ├── specs/alembic-exchange/   # Original spec (requirements, design, tasks)
+│   ├── specs/spectral-redesign/  # Redesign spec: landing page, design system, motion
 │   └── steering/                 # These files
 ├── src/
 │   ├── app/                      # Next.js App Router (static export)
-│   │   ├── layout.tsx            # Root layout: fonts, Providers, Header, SoundToggle,
-│   │   │                         #   StorageWarningBanner, prices error, Disclaimer
-│   │   ├── fonts.ts              # next/font/google: Cinzel + Inter CSS variables
-│   │   ├── globals.css           # Tailwind v4 import, @theme tokens, keyframes,
-│   │   │                         #   reduced-motion block
-│   │   ├── page.tsx              # Home → HomeClient (vial grid + portfolio summary)
+│   │   ├── layout.tsx            # Root layout: @fontsource imports, Providers, Header,
+│   │   │                         #   SoundToggle, StorageWarningBanner, prices error, footer
+│   │   ├── template.tsx          # Wraps every route in PageTransition
+│   │   ├── globals.css           # Tailwind v4 import, @theme tokens, keyframes, @utility
+│   │   │                         #   classes, reduced-motion block (design system)
+│   │   ├── page.tsx              # Landing page (components/landing/*)
+│   │   ├── page.test.tsx         # Landing, CountUp, 404 tests
+│   │   ├── exchange/page.tsx     # → ExchangeClient (vial grid + drawer + summary)
 │   │   ├── portfolio/page.tsx    # → PortfolioClient (holdings, trade history, reset)
 │   │   ├── about/page.tsx        # Credits, data sources, disclaimers, contrast table
-│   │   └── theme.test.ts
+│   │   ├── not-found.tsx         # 404 ("This vial has evaporated")
+│   │   └── theme.test.ts         # Palette, no-brown, animations, fonts
 │   ├── components/
 │   │   ├── providers/
-│   │   │   ├── Providers.tsx     # Composes MarketProvider + AccountProvider
+│   │   │   ├── Providers.tsx     # MotionConfig + MarketProvider + AccountProvider
 │   │   │   ├── MarketProvider.tsx  # Spirit_Tick session: seeded PRNG, live prices, history
 │   │   │   └── AccountProvider.tsx # Purse/portfolio/history state + localStorage sync
-│   │   ├── Header.tsx            # Nav + purse balance
-│   │   ├── HomeClient.tsx        # Home page client shell (grid, drawer, summary)
+│   │   ├── motion/               # PageTransition, Reveal/Stagger, CountUp, MotionLink,
+│   │   │                         #   FlickerTiles, SpectralBackdrop (+ Rune), easing.ts
+│   │   ├── landing/              # Hero, LiveStatsStrip, HowItWorks, FeatureGrid,
+│   │   │                         #   ExchangePreview, Faq, FinalCta, landingData.ts
+│   │   ├── PageHeader.tsx        # Inner-page header band (eyebrow, gradient h1, lead)
+│   │   ├── Header.tsx            # Sticky glass nav + active pill + purse balance
+│   │   ├── ExchangeClient.tsx    # /exchange client shell (grid, drawer, summary)
 │   │   ├── VialGrid.tsx          # 118-cell grid, role="grid"
 │   │   ├── VialGridSkeleton.tsx  # Loading skeleton
 │   │   ├── Vial.tsx              # Single vial, role="gridcell"
@@ -42,7 +51,7 @@ alembic-exchange/
 │   │   ├── StorageWarningBanner.tsx
 │   │   ├── PricesErrorState.tsx  # Shown when prices.json is invalid; trading disabled
 │   │   ├── SoundToggle.tsx       # Web Audio ambient drone, off by default
-│   │   ├── Disclaimer.tsx        # Persistent footer disclaimer
+│   │   ├── Disclaimer.tsx        # Site footer: brand, links, credits, disclaimer text
 │   │   └── __tests__/            # Vial.test.tsx
 │   ├── lib/
 │   │   ├── types.ts              # Shared data types + PRICE_SOURCES
@@ -55,7 +64,7 @@ alembic-exchange/
 │   │   ├── gridLayout.ts         # Periodic-table positions + arrow-key navigation
 │   │   ├── chartScale.ts         # Price chart scaling helpers
 │   │   ├── format.ts             # Gold_Crown / kg / timestamp formatting
-│   │   ├── contrast.ts           # WCAG contrast maths, NIGHT_BG
+│   │   ├── contrast.ts           # WCAG contrast maths, BASE_BG, BACKGROUNDS
 │   │   ├── credits.ts            # Attribution text, source summaries, contrast matrix
 │   │   ├── ambientAudio.ts       # Web Audio drone, volume cap 0.5
 │   │   └── *.test.ts             # Colocated unit, *.property.test.ts, *.smoke.test.ts
@@ -65,11 +74,12 @@ alembic-exchange/
 │   │                             #   tradable, corkReason, vialColor
 │   ├── types/global.d.ts         # `*.css` module declaration
 │   └── a11y*.test.ts[x]          # axe, contrast and reduced-motion suites
-├── eslint.config.mjs             # ESLint 9 flat config (.eslintrc.json is stale, unused)
+├── eslint.config.mjs             # ESLint 9 flat config (FlatCompat via @eslint/eslintrc)
 ├── next.config.ts                # output: 'export'
 ├── postcss.config.mjs            # @tailwindcss/postcss (no tailwind.config.ts in v4)
 ├── tsconfig.json                 # strict, `@/` → src/
-├── vitest.config.ts              # jsdom, globals, src/**/*.test.{ts,tsx}
+├── vitest.config.ts              # jsdom, globals, src/**/*.test.{ts,tsx}, setup file
+├── vitest.setup.ts               # IntersectionObserver stub for motion in jsdom
 ├── vercel.json
 └── README.md
 ```

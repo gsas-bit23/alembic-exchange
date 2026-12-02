@@ -78,7 +78,7 @@ describe('Kiro agent hooks', () => {
       expect(re.test('src/lib/format.ts')).toBe(false);
       expect(hook.action.type).toBe('agent');
       const prompt = text(hook);
-      for (const needle of ['ARIA', '4.5:1', '#1a1008', '2px focus', 'prefers-reduced-motion', 'keyboard']) {
+      for (const needle of ['ARIA', '4.5:1', '#060a1a', '2px focus', 'prefers-reduced-motion', 'keyboard']) {
         expect(prompt).toContain(needle);
       }
     }

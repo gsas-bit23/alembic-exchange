@@ -21,10 +21,12 @@ vercel deploy           # preview deployment
 vercel deploy --prod    # production deployment
 ```
 
-`vercel.json` pins the build: `buildCommand: "next build"`, `outputDirectory: "out"`, `framework: null` (Vercel "Other" preset, so `out/` is served as plain static files), and `cleanUrls: true` so `/portfolio` and `/about` resolve to `portfolio.html` and `about.html`.
+`vercel.json` pins the build: `buildCommand: "next build"`, `outputDirectory: "out"`, `framework: null` (Vercel "Other" preset, so `out/` is served as plain static files), and `cleanUrls: true` so `/exchange`, `/portfolio` and `/about` resolve to `exchange.html`, `portfolio.html` and `about.html`.
 
 To check locally: `npm run build`, then serve `out/` with any static file server.
 ## Lighthouse
+The figures below predate the Spectral Apothecary redesign (landing page, motion, self-hosted fonts) and have not been re-measured; at that time `/` was the vial shelf, which now lives at `/exchange`.
+
 Measured 2026-12-02 with Lighthouse 13.6.0, `--preset=desktop`, headless Google Chrome 156, against the `next build` static export served locally (`python3 -m http.server 4187` in `out/`). This is a local static server, not the production Vercel deployment.
 
 | Page | Performance | Accessibility | FCP | LCP | TBT | CLS |

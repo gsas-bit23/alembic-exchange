@@ -1,6 +1,6 @@
 // Build-time data for the About / Credits page (Req 7.2, 7.3, 6.1).
 // Pure functions over bundled data so the page stays a static server component.
-import { contrastRatio, NIGHT_BG } from './contrast';
+import { BACKGROUNDS, BASE_BG, contrastRatio } from './contrast';
 import { PRICE_SOURCES, type PriceRecord, type PriceSource } from './types';
 
 export const WORLD_BANK_ATTRIBUTION =
@@ -36,29 +36,34 @@ export function summarizeSources(records: readonly PriceRecord[]): SourceSummary
 
 /**
  * Text colour tokens, mirroring `--color-*` in src/app/globals.css
- * (theme.test.ts keeps that file honest; credits.test.ts checks these match).
+ * (theme.test.ts keeps that file honest; about/page.test.tsx checks these match).
  */
 export const TEXT_PALETTE = [
-  { token: 'parchment', hex: '#f3e6c8', role: 'Primary body text' },
-  { token: 'bone', hex: '#d9c39a', role: 'Secondary text' },
-  { token: 'ash', hex: '#b89f78', role: 'Muted text, captions' },
-  { token: 'dust', hex: '#9a8466', role: 'Faintest text (corked labels)' },
-  { token: 'candle', hex: '#f5c26b', role: 'Gold crowns, accents, focus ring' },
-  { token: 'flame', hex: '#e8a04a', role: 'Hover / active accent' },
-  { token: 'ember', hex: '#e07b3c', role: 'Warnings' },
-  { token: 'verdigris', hex: '#8fd4b0', role: 'Gains' },
-  { token: 'blood', hex: '#ef7b6b', role: 'Losses, errors' },
-  { token: 'wisp', hex: '#c9a7e8', role: 'Simulated-market label' },
+  { token: 'fg', hex: '#f1ecff', role: 'Primary body text (moonlight)' },
+  { token: 'muted', hex: '#b9b2dc', role: 'Secondary text' },
+  { token: 'faint', hex: '#8f88bd', role: 'Captions, corked labels' },
+  { token: 'accent', hex: '#22d3ee', role: 'Ghostly cyan: prices, links, focus ring' },
+  { token: 'accent-bright', hex: '#67e8f9', role: 'Hover accent' },
+  { token: 'spirit', hex: '#c084fc', role: 'Potion violet: simulated-market label' },
+  { token: 'gain', hex: '#34d399', role: 'Toxic green: gains' },
+  { token: 'loss', hex: '#fb7185', role: 'Losses, errors, warnings' },
 ] as const;
 
 export interface ContrastRow {
   token: string;
   hex: string;
   role: string;
+  /** Ratio against the base page background. */
   ratio: number;
+  /** Lowest ratio across every background token (the worst case). */
+  minRatio: number;
 }
 
-/** WCAG contrast of each text token against the #1a1008 base background. */
-export function contrastMatrix(bg: string = NIGHT_BG): ContrastRow[] {
-  return TEXT_PALETTE.map((c) => ({ ...c, ratio: contrastRatio(c.hex, bg) }));
+/** WCAG contrast of each text token against the base and every other background. */
+export function contrastMatrix(bg: string = BASE_BG): ContrastRow[] {
+  return TEXT_PALETTE.map((c) => ({
+    ...c,
+    ratio: contrastRatio(c.hex, bg),
+    minRatio: Math.min(...BACKGROUNDS.map((b) => contrastRatio(c.hex, b))),
+  }));
 }

@@ -135,10 +135,10 @@ describe('tradeAnnouncement', () => {
 });
 
 describe('readableColor', () => {
-  it('keeps light colours and falls back for dark ones against #1a1008', () => {
+  it('keeps light colours and falls back for dark ones against #060a1a', () => {
     expect(contrastRatio('#ffffff', '#000000')).toBeCloseTo(21, 5);
-    expect(readableColor('#f5c26b', 'fb')).toBe('#f5c26b');
-    expect(readableColor('#2a1a10', 'fb')).toBe('fb');
+    expect(readableColor('#22d3ee', 'fb')).toBe('#22d3ee');
+    expect(readableColor('#1c1442', 'fb')).toBe('fb');
     expect(readableColor('not-a-colour', 'fb')).toBe('fb');
   });
 });
