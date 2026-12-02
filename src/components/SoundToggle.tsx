@@ -75,11 +75,14 @@ export function SoundToggle() {
     }
   }, [on]);
 
+  const stateText = !supported ? 'n/a' : on ? 'on' : 'off';
   return (
     <button
       type="button"
       aria-pressed={on}
-      aria-label={SOUND_TOGGLE_LABEL}
+      // The name contains the visible text ("Sound" + state), WCAG 2.5.3
+      // label-in-name, so voice-control users can say what they see.
+      aria-label={`${SOUND_TOGGLE_LABEL} ${stateText}`}
       title={supported ? SOUND_TOGGLE_LABEL : 'Ambient sound unavailable in this browser'}
       disabled={!supported}
       onClick={toggle}
@@ -97,7 +100,7 @@ export function SoundToggle() {
         Sound
       </span>
       <span aria-hidden="true" data-testid="sound-toggle-state" className="font-mono uppercase">
-        {!supported ? 'n/a' : on ? 'on' : 'off'}
+        {stateText}
       </span>
     </button>
   );

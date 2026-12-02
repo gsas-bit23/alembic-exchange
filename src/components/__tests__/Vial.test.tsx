@@ -119,3 +119,22 @@ describe('Vial corked tooltip', () => {
     expect(cell.getAttribute('aria-describedby')).toBeNull();
   });
 });
+
+/** Words of a string, lower-cased, punctuation dropped (as axe's label-in-name check does). */
+const tokens = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}.\s]/gu, ' ').split(/\s+/).filter(Boolean);
+const containsInOrder = (name: string[], visible: string[]) =>
+  name.some((_, i) => visible.every((v, j) => name[i + j] === v));
+
+describe('Vial accessible name (WCAG 2.5.3 label-in-name)', () => {
+  it.each([1, 29, 79, 92, 118])('element %i: visible text appears contiguously in the name', (n) => {
+    const element = (elementsData as unknown as ElementInfo[]).find((e) => e.number === n)!;
+    const { container } = render(<Vial element={element} livePrice={element.tradable ? 1234.5 : undefined} />);
+    const cell = container.querySelector<HTMLElement>('[role="gridcell"]')!;
+    // Visible text exactly as axe reads it: the cell's text content without the
+    // hidden tooltip, runs joined only by the whitespace actually in the DOM.
+    const clone = cell.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll('[role="tooltip"]').forEach((t) => t.remove());
+    const visible = clone.textContent!;
+    expect(containsInOrder(tokens(cell.getAttribute('aria-label')!), tokens(visible))).toBe(true);
+  });
+});

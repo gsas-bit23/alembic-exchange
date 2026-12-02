@@ -52,9 +52,11 @@ function VialImpl({
   const showTooltip = !tradable && (hovered || hasFocus) && !dismissed;
   const corkReason = element.corkReason ?? 'trading unavailable';
 
+  // Visible text reads number → symbol → price, so the name carries it in that
+  // order (WCAG 2.5.3 label-in-name), after the element name.
   const label = tradable
-    ? `${element.name}, ${element.symbol}, atomic number ${element.number}, ${priceText}`
-    : `${element.name}, ${element.symbol}, atomic number ${element.number}, corked`;
+    ? `${element.name}, atomic number ${element.number}, ${element.symbol}, ${priceText}`
+    : `${element.name}, atomic number ${element.number}, ${element.symbol}, corked`;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     // Tooltip must be dismissible without moving focus (WCAG 1.4.13).
@@ -74,7 +76,10 @@ function VialImpl({
       data-focused={focused ? '' : undefined}
       style={{ ...style, '--vial-glow': `${element.vialColor}99` } as CSSProperties}
       className={[
-        'group relative flex aspect-[3/4] min-w-0 select-none flex-col items-center justify-between',
+        // Corked cells centre the symbol and pin the number absolutely, so they
+        // need no spacer element (slimmer DOM for the 79 corked vials).
+        'group relative flex aspect-[3/4] min-w-0 select-none flex-col items-center',
+        tradable ? 'justify-between' : 'justify-center',
         'rounded-b-xl rounded-t-md border px-0.5 pb-0.5 pt-1 font-sans leading-none',
         'transition-[transform,border-color] duration-200 ease-out motion-reduce:transition-none',
         // Tailwind v4: outline-none sets --tw-outline-style:none, which outline-2
@@ -125,13 +130,17 @@ function VialImpl({
       <span
         aria-hidden="true"
         className={[
-          'relative self-start pl-0.5 text-[0.55rem]',
+          'pl-0.5 text-[0.55rem]',
           // Tradable: chip keeps ≥ 4.5:1 over bright liquid (src/a11y.contrast.test.ts).
-          tradable ? 'rounded bg-ink/80 pr-0.5 font-mono text-muted' : 'font-mono text-faint',
+          tradable
+            ? 'relative self-start rounded bg-ink/80 pr-0.5 font-mono text-muted'
+            : 'absolute top-1 left-0.5 font-mono text-faint',
         ].join(' ')}
       >
         {element.number}
       </span>
+      {/* Whitespace text nodes keep the visible runs separate ("1 H", not
+          "1H") for label-in-name checks; flex layout ignores them. */}{' '}
       <span
         aria-hidden="true"
         className={[
@@ -140,8 +149,8 @@ function VialImpl({
         ].join(' ')}
       >
         {element.symbol}
-      </span>
-      {tradable ? (
+      </span>{' '}
+      {tradable && (
         <span
           aria-hidden="true"
           data-live-price=""
@@ -149,8 +158,6 @@ function VialImpl({
         >
           {priceText}
         </span>
-      ) : (
-        <span aria-hidden="true" className="relative h-[0.5rem]" />
       )}
 
       {!tradable && (

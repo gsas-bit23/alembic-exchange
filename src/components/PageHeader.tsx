@@ -1,7 +1,7 @@
 'use client';
 // Shared header band for inner pages (/exchange, /portfolio, /about, 404):
 // spectral backdrop, eyebrow pill, gradient-accented h1 and lead text,
-// revealed with a short staggered entrance (Req R4).
+// with the eyebrow pill fading in (Req R4). Text is never held at opacity 0.
 import type { ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { EASE_OUT } from './motion/easing';
@@ -34,8 +34,9 @@ export function PageHeader({ eyebrow, title, accent, lead, children }: PageHeade
           <span aria-hidden="true" className="size-1.5 rounded-full bg-gain shadow-[0_0_8px_var(--color-gain)]" />
           {eyebrow}
         </motion.p>
-        <motion.h1
-          {...enter(0.06)}
+        {/* Title, lead and actions are visible from the static HTML (LCP);
+            only the eyebrow pill animates in. */}
+        <h1
           className="max-w-3xl font-display text-4xl font-semibold tracking-tight text-fg sm:text-5xl"
         >
           {title}
@@ -45,13 +46,9 @@ export function PageHeader({ eyebrow, title, accent, lead, children }: PageHeade
               <span className="text-gradient animate-sheen motion-reduce:animate-none">{accent}</span>
             </>
           )}
-        </motion.h1>
-        {lead && (
-          <motion.p {...enter(0.12)} className="max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-            {lead}
-          </motion.p>
-        )}
-        {children && <motion.div {...enter(0.18)}>{children}</motion.div>}
+        </h1>
+        {lead && <p className="max-w-2xl text-base leading-relaxed text-muted sm:text-lg">{lead}</p>}
+        {children && <div>{children}</div>}
       </div>
     </header>
   );

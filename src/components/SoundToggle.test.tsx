@@ -139,7 +139,7 @@ describe('ambientAudio', () => {
 describe('SoundToggle', () => {
   it('is off by default and creates no AudioContext before a click', () => {
     render(<SoundToggle />);
-    const btn = screen.getByRole('button', { name: 'Ambient sound' });
+    const btn = screen.getByRole('button', { name: /^Ambient sound (on|off|n\/a)$/ });
     expect(btn.getAttribute('aria-pressed')).toBe('false');
     expect(instances).toHaveLength(0);
   });
@@ -147,7 +147,7 @@ describe('SoundToggle', () => {
   it('toggles aria-pressed, keeps gain ≤ 0.5, and suspends when turned off', () => {
     vi.useFakeTimers();
     render(<SoundToggle />);
-    const btn = screen.getByRole('button', { name: 'Ambient sound' });
+    const btn = screen.getByRole('button', { name: /^Ambient sound (on|off|n\/a)$/ });
 
     fireEvent.click(btn);
     expect(btn.getAttribute('aria-pressed')).toBe('true');
@@ -172,7 +172,7 @@ describe('SoundToggle', () => {
 
   it('closes the AudioContext on unmount', () => {
     const { unmount } = render(<SoundToggle />);
-    fireEvent.click(screen.getByRole('button', { name: 'Ambient sound' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Ambient sound (on|off|n\/a)$/ }));
     unmount();
     expect(instances[0].close).toHaveBeenCalled();
   });
@@ -180,7 +180,7 @@ describe('SoundToggle', () => {
   it('is disabled when Web Audio is unavailable', () => {
     vi.stubGlobal('AudioContext', undefined);
     render(<SoundToggle />);
-    const btn = screen.getByRole('button', { name: 'Ambient sound' }) as HTMLButtonElement;
+    const btn = screen.getByRole('button', { name: /^Ambient sound (on|off|n\/a)$/ }) as HTMLButtonElement;
     expect(btn.disabled).toBe(true);
     expect(btn.getAttribute('aria-pressed')).toBe('false');
   });
@@ -192,7 +192,20 @@ describe('SoundToggle', () => {
       </AccountProvider>,
     );
     const slot = screen.getByTestId('sound-toggle-slot');
-    const btn = screen.getByRole('button', { name: 'Ambient sound' });
+    const btn = screen.getByRole('button', { name: /^Ambient sound (on|off|n\/a)$/ });
     expect(slot.contains(btn)).toBe(true);
+  });
+});
+
+describe('SoundToggle accessible name (label-in-name)', () => {
+  it('contains the visible text and follows the state', () => {
+    render(<SoundToggle />);
+    const btn = screen.getByRole('button', { name: /^Ambient sound/ });
+    const visible = [...btn.querySelectorAll('span')].map((s) => s.textContent).filter(Boolean).join(' ').toLowerCase();
+    expect(visible).toBe('sound off');
+    expect(btn.getAttribute('aria-label')!.toLowerCase()).toContain(visible);
+    fireEvent.click(btn);
+    expect(btn.getAttribute('aria-label')).toBe('Ambient sound on');
+    expect(btn.getAttribute('aria-pressed')).toBe('true');
   });
 });

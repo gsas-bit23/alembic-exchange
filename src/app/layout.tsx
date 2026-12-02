@@ -18,6 +18,8 @@ import { Disclaimer } from '@/components/Disclaimer';
 import { PerfHints } from '@/components/motion/PerfHints';
 
 export const metadata: Metadata = {
+  // Absolute base for Open Graph / Twitter image URLs (opengraph-image.png).
+  metadataBase: new URL('https://alembic-exchange.vercel.app'),
   title: 'Alembic Exchange — paper-trade the periodic table',
   description:
     'Paper-trade real element and mineral commodities as glowing vials with fictional gold crowns. Educational simulation — not financial advice.',

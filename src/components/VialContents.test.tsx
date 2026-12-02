@@ -30,6 +30,16 @@ const byNumber = (s: string) => elements.find((e) => e.symbol === s)!.number;
 const css = readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8');
 afterEach(cleanup);
 
+/**
+ * Renders and lets the shared near-viewport observer report (the jsdom stub
+ * marks everything on screen in a microtask), so the animated layers mount.
+ */
+async function renderNear(ui: React.ReactElement) {
+  const view = render(ui);
+  await act(async () => {});
+  return view;
+}
+
 /** Body of `@keyframes name { … }`. */
 function keyframes(name: string): string {
   const start = css.indexOf(`@keyframes ${name}`);
@@ -102,9 +112,9 @@ describe('appearance map', () => {
 });
 
 describe('<VialContents>', () => {
-  it.each(prices.map((p) => p.symbol))('%s renders its state and effects', (symbol) => {
+  it.each(prices.map((p) => p.symbol))('%s renders its state and effects', async (symbol) => {
     const a = VIAL_APPEARANCES[symbol];
-    const { container } = render(<VialContents appearance={a} seed={byNumber(symbol)} size="hero" />);
+    const { container } = await renderNear(<VialContents appearance={a} seed={byNumber(symbol)} size="hero" />);
     const liquid = container.querySelector<HTMLElement>('[data-liquid]')!;
     expect(liquid.getAttribute('data-state')).toBe(a.state);
     expect(liquid.getAttribute('data-effects')).toBe(a.effects.join(' '));
@@ -114,7 +124,7 @@ describe('<VialContents>', () => {
     }
   });
 
-  it('maps each effect to an animation class', () => {
+  it('maps each effect to an animation class', async () => {
     const cls: Record<VialEffect, string> = {
       shimmer: 'animate-fx-shimmer', sheen: 'animate-fx-sheen', swirl: 'animate-fx-swirl', fizz: 'animate-fx-fizz',
       sparks: 'animate-fx-spark', granules: 'animate-fx-granule', dust: 'animate-fx-dust', magnetic: 'animate-fx-field',
@@ -122,59 +132,112 @@ describe('<VialContents>', () => {
       iridescent: 'animate-fx-irid',
     };
     for (const [symbol, a] of Object.entries(VIAL_APPEARANCES)) {
-      const { container } = render(<VialContents appearance={a} seed={1} size="hero" />);
+      const { container } = await renderNear(<VialContents appearance={a} seed={1} size="hero" />);
       for (const e of a.effects) expect(container.innerHTML, `${symbol} ${e}`).toContain(cls[e]);
       cleanup();
     }
   });
 
-  it('liquids slosh on hover; solids shift and settle', () => {
-    const gold = render(<VialContents appearance={VIAL_APPEARANCES.Au} seed={79} />);
+  it('liquids slosh on hover; solids shift and settle', async () => {
+    const gold = await renderNear(<VialContents appearance={VIAL_APPEARANCES.Au} seed={79} />);
     expect(gold.container.innerHTML).toContain('group-hover:animate-fx-slosh');
     cleanup();
-    const iron = render(<VialContents appearance={VIAL_APPEARANCES.Fe} seed={26} />);
+    const iron = await renderNear(<VialContents appearance={VIAL_APPEARANCES.Fe} seed={26} />);
     expect(iron.container.innerHTML).toContain('group-hover:animate-fx-settle');
   });
 
-  it('scales particle counts by size, marking the extras for small/low-power screens', () => {
-    const count = (size: 'cell' | 'hero') => {
-      const { container } = render(<VialContents appearance={VIAL_APPEARANCES.Li} seed={3} size={size} />);
+  it('scales particle counts by size, marking the extras for small/low-power screens', async () => {
+    const count = async (size: 'cell' | 'hero') => {
+      const { container } = await renderNear(<VialContents appearance={VIAL_APPEARANCES.Li} seed={3} size={size} />);
       const fizz = [...container.querySelectorAll('.animate-fx-fizz')];
       const extra = fizz.filter((el) => el.getAttribute('data-particle') === 'extra').length;
       cleanup();
       return { total: fizz.length, extra };
     };
-    expect(count('cell')).toEqual({ total: 2, extra: 1 });
-    expect(count('hero')).toEqual({ total: 5, extra: 2 });
+    expect(await count('cell')).toEqual({ total: 2, extra: 1 });
+    expect(await count('hero')).toEqual({ total: 5, extra: 2 });
   });
 
-  it('tiles and thumbnails spawn no particles; tiles do not animate at all', () => {
-    const tile = render(<VialContents appearance={VIAL_APPEARANCES.Li} seed={3} size="tile" />);
+  it('tiles and thumbnails spawn no particles; tiles do not animate at all', async () => {
+    const tile = await renderNear(<VialContents appearance={VIAL_APPEARANCES.Li} seed={3} size="tile" />);
     expect(tile.container.innerHTML).not.toMatch(/animate-fx-/);
     cleanup();
-    const mini = render(<VialContents appearance={VIAL_APPEARANCES.Li} seed={3} size="mini" />);
+    const mini = await renderNear(<VialContents appearance={VIAL_APPEARANCES.Li} seed={3} size="mini" />);
     expect(mini.container.querySelectorAll('[data-fx="particle"]').length).toBe(0);
   });
 
-  it('staggers neighbouring vials with seeded negative delays', () => {
-    const delays = [29, 30].map((n) => {
-      const { container } = render(<VialContents appearance={VIAL_APPEARANCES.Cu} seed={n} />);
-      const d = container.querySelector<HTMLElement>('.animate-fx-swirl')!.style.animationDelay;
+  it('staggers neighbouring vials with seeded negative delays', async () => {
+    const delays: string[] = [];
+    for (const n of [29, 30]) {
+      const { container } = await renderNear(<VialContents appearance={VIAL_APPEARANCES.Cu} seed={n} />);
+      delays.push(container.querySelector<HTMLElement>('.animate-fx-swirl')!.style.animationDelay);
       cleanup();
-      return d;
-    });
+    }
     expect(delays[0]).toMatch(/^-\d/);
     expect(delays[0]).not.toBe(delays[1]);
   });
 
-  it('every animated class string has a reduced-motion fallback', () => {
+  it('every animated class string has a reduced-motion fallback', async () => {
     for (const a of Object.values(VIAL_APPEARANCES)) {
-      const { container } = render(<VialContents appearance={a} seed={7} size="hero" />);
+      const { container } = await renderNear(<VialContents appearance={a} seed={7} size="hero" />);
       for (const el of container.querySelectorAll<HTMLElement>('[class*="animate-"]')) {
         expect(el.className).toMatch(/motion-reduce:(animate-none|hidden)/);
       }
       cleanup();
     }
+  });
+});
+
+describe('lazy contents (mobile performance pass)', () => {
+  const RealIO = globalThis.IntersectionObserver;
+  afterEach(() => {
+    globalThis.IntersectionObserver = RealIO;
+  });
+
+  /** Observer that never reports: everything stays "far" from the viewport. */
+  class NeverIntersects {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() {
+      return [];
+    }
+  }
+
+  it('renders a one-element static swatch until the vial nears the viewport', async () => {
+    globalThis.IntersectionObserver = NeverIntersects as unknown as typeof IntersectionObserver;
+    const { container } = await renderNear(<VialContents appearance={VIAL_APPEARANCES.Au} seed={79} size="hero" />);
+    const liquid = container.querySelector<HTMLElement>('[data-liquid]')!;
+    expect(liquid.getAttribute('data-near')).toBe('false');
+    expect(liquid.childElementCount).toBe(0);
+    expect(container.querySelectorAll('*')).toHaveLength(1);
+    expect(liquid.style.backgroundImage).toContain('linear-gradient');
+    expect(container.innerHTML).not.toMatch(/animate-/);
+  });
+
+  it('mounts the animated layers once near, in the same node', async () => {
+    const { container } = await renderNear(<VialContents appearance={VIAL_APPEARANCES.Au} seed={79} size="hero" />);
+    const liquid = container.querySelector<HTMLElement>('[data-liquid]')!;
+    expect(liquid.getAttribute('data-near')).toBe('true');
+    expect(liquid.querySelector('.animate-fx-shimmer')).not.toBeNull();
+  });
+
+  it('a whole shelf of far-away vials costs one element each', async () => {
+    globalThis.IntersectionObserver = NeverIntersects as unknown as typeof IntersectionObserver;
+    const { container } = await renderNear(
+      <>
+        {prices.map((p) => (
+          <VialContents key={p.symbol} appearance={VIAL_APPEARANCES[p.symbol]} seed={byNumber(p.symbol)} />
+        ))}
+      </>,
+    );
+    expect(container.querySelectorAll('*')).toHaveLength(39);
+  });
+
+  it('tile swatches are a single element, never animated', async () => {
+    const { container } = await renderNear(<VialContents appearance={VIAL_APPEARANCES.Bi} seed={83} size="tile" />);
+    expect(container.querySelectorAll('*')).toHaveLength(1);
+    expect(container.innerHTML).not.toMatch(/animate-fx-/);
   });
 });
 
@@ -206,9 +269,9 @@ describe('performance rules (R6/R8)', () => {
 describe('vials everywhere', () => {
   beforeEach(() => localStorage.clear());
 
-  it('exchange shelf vials hold their substance', () => {
+  it('exchange shelf vials hold their substance', async () => {
     const gold = elements.find((e) => e.symbol === 'Au')!;
-    const { container } = render(<Vial element={gold} livePrice={85500} />);
+    const { container } = await renderNear(<Vial element={gold} livePrice={85500} />);
     expect(container.querySelector('[data-liquid]')!.getAttribute('data-effects')).toBe('shimmer sheen');
     expect(container.querySelector('[role="gridcell"]')!.className).toContain('group');
   });

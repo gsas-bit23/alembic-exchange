@@ -17,8 +17,15 @@
 // host scene pauses them off screen. Distances use container-query units so
 // the same keyframes work from a 14px thumbnail to a 190px hero vial.
 // Decorative: everything is aria-hidden; labels sit on their own chips above.
-import { memo, type CSSProperties, type ReactNode } from 'react';
+//
+// Lazy layers (mobile performance pass): until the vial first comes near the
+// viewport (shared IntersectionObserver, useNearViewport), [data-liquid] is
+// a single element painted as a static swatch of the same substance (body
+// gradient + texture). The animated layers mount when it nears, inside the
+// same [data-liquid] node. Tiles always use the one-element swatch.
+import { memo, useRef, type CSSProperties, type ReactNode } from 'react';
 import { phase, type VialAppearance, type VialEffect } from '@/lib/vialAppearance';
+import { useNearViewport } from './motion/useNearViewport';
 
 export type VialContentsSize = 'mini' | 'tile' | 'cell' | 'preview' | 'hero';
 
@@ -113,7 +120,44 @@ function Particles({
   return <>{out}</>;
 }
 
+/**
+ * One-element static swatch: texture over the body gradient with a lit top,
+ * the same colours the full layers show at rest. Used before mount and for tiles.
+ */
+export function swatchStyle(a: VialAppearance): CSSProperties {
+  const texture = stateTexture(a);
+  const body = `linear-gradient(0deg, ${a.deep} 0%, ${a.base} 55%, ${a.base} 82%, ${hexA(a.highlight, 0.9)} 100%)`;
+  return {
+    backgroundImage: [texture?.backgroundImage, body].filter(Boolean).join(', '),
+    backgroundSize: texture?.backgroundSize ? `${texture.backgroundSize}, auto` : undefined,
+    clipPath: a.state === 'crystal' ? CRYSTAL_CLIP : undefined,
+  };
+}
+
+const LIQUID_CLASS = 'pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden rounded-b-[inherit]';
+
 function VialContentsImpl({ appearance: a, seed, size = 'cell', className }: VialContentsProps) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const near = useNearViewport(ref, ANIMATED[size]);
+  const level = `${Math.round(a.level * 100)}%`;
+  const liquidClass = [LIQUID_CLASS, className].filter(Boolean).join(' ');
+
+  if (!near) {
+    // Static swatch: one element, no animation, no particles.
+    return (
+      <span
+        ref={ref}
+        aria-hidden="true"
+        data-liquid=""
+        data-state={a.state}
+        data-effects=""
+        data-near="false"
+        className={liquidClass}
+        style={{ height: level, ...swatchStyle(a) }}
+      />
+    );
+  }
+
   const animated = ANIMATED[size];
   const { base, extra } = PARTICLES[size];
   const effects = animated ? a.effects : [];
@@ -123,7 +167,6 @@ function VialContentsImpl({ appearance: a, seed, size = 'cell', className }: Via
   const extraFor = (e: VialEffect) => (pc(e) > 0 ? extra : 0);
   const fluid = a.state === 'liquid' || has('blob');
   const texture = stateTexture(a);
-  const level = `${Math.round(a.level * 100)}%`;
   // Hover reaction: liquids slosh, everything else shifts and settles.
   const hover = !animated
     ? ''
@@ -144,13 +187,13 @@ function VialContentsImpl({ appearance: a, seed, size = 'cell', className }: Via
   return (
     <>
       <span
+        ref={ref}
         aria-hidden="true"
         data-liquid=""
         data-state={a.state}
         data-effects={effects.join(' ')}
-        className={['pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden rounded-b-[inherit] [container-type:size]', className]
-          .filter(Boolean)
-          .join(' ')}
+        data-near="true"
+        className={`${liquidClass} [container-type:size]`}
         style={{ height: level }}
       >
         {/* Body, with the blob wobble on heavy liquid metals. */}

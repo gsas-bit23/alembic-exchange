@@ -71,11 +71,14 @@ function FlickerTilesImpl({ tiles, className, size = 'md', appearances }: Flicke
             } as CSSProperties
           }
         >
-          {/* A static swatch of the real substance along the tile's base. */}
+          {/* A static one-element swatch of the real substance along the tile's base. */}
           {appearances?.[t.symbol] && (
-            <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[30%] overflow-hidden rounded-b-xl opacity-80">
-              <VialContents appearance={appearances[t.symbol]} seed={t.number} size="tile" className="!h-full" />
-            </span>
+            <VialContents
+              appearance={appearances[t.symbol]}
+              seed={t.number}
+              size="tile"
+              className="!h-[30%] !rounded-b-xl opacity-80"
+            />
           )}
           <span aria-hidden="true" className="absolute top-1 left-1.5 font-mono text-[0.6rem] font-normal text-muted">
             {t.number}

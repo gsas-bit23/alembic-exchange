@@ -102,22 +102,23 @@ export function Hero() {
             </span>
             Kiroween 2026 · a haunted paper-trading market
           </motion.p>
-          <motion.h1
+          {/* Headline, lead and CTAs render visible from the static HTML (LCP);
+              only the eyebrow and the vial cluster animate in. */}
+          <h1
             id="hero-heading"
-            {...enter(0.08)}
             className="font-display text-5xl leading-[1.02] font-semibold tracking-tight text-fg sm:text-6xl lg:text-7xl"
           >
             <span className="sr-only">Alembic Exchange: </span>
             Brew a fortune from{' '}
             <span className="text-gradient animate-sheen motion-reduce:animate-none">the periodic table.</span>
-          </motion.h1>
-          <motion.p {...enter(0.16)} className="max-w-xl text-lg leading-relaxed text-muted">
+          </h1>
+          <p className="max-w-xl text-lg leading-relaxed text-muted">
             Alembic Exchange is an alchemist’s market where {LANDING_FACTS.tradableCount} real
             element and mineral commodities glow on a shelf of potion vials. Buy and sell them at
             live, spirit-driven prices with ◈ {LANDING_FACTS.startingPurse.toLocaleString('en-US')}{' '}
             in fictional gold crowns. No sign-up, no real money.
-          </motion.p>
-          <motion.div {...enter(0.24)} className="flex flex-wrap items-center gap-3">
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
             <MotionLink href="/exchange">
               Enter the exchange
               <ArrowRight aria-hidden="true" size={18} className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none" />
@@ -126,7 +127,7 @@ export function Hero() {
               <Sparkles aria-hidden="true" size={17} className="text-spirit" />
               How it works
             </MotionLink>
-          </motion.div>
+          </div>
         </motion.div>
 
         <motion.div

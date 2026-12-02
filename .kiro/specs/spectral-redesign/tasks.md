@@ -49,3 +49,9 @@
   - [x] 13.3 Off-screen pause for shelf and portfolio; header/footer pause behind modals (regression found by profiling)
   - [x] 13.4 Tests: `VialContents.test.tsx`; contrast audit over appearance colours
   - _Requirements: R8.1–R8.4_
+- [x] 14. Mobile performance pass
+  - [x] 14.1 Lazy vial contents (`useNearViewport`, one-element swatches), slimmer corked cells
+  - [x] 14.2 LCP-safe first paint: static first route, static hero/page-intro text, IO-based `Reveal` without layout reads
+  - [x] 14.3 Label-in-name: sound toggle name includes its visible state; vial cell names follow visible order, text runs separated
+  - [x] 14.4 `metadataBase` = https://alembic-exchange.vercel.app
+  - [x] 14.5 Tests: `app/lcp.test.tsx`, lazy-contents tests, label-in-name tests
