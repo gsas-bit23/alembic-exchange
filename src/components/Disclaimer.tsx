@@ -45,6 +45,17 @@ export function Disclaimer() {
             Paper-trade the periodic table. Real reference prices, a simulated market and zero
             real money.
           </p>
+          <p className="text-sm text-muted">
+            Built by Mateen Abbas,{' '}
+            <a
+              href="https://x.com/Android_user00"
+              target="_blank"
+              rel="me noopener noreferrer"
+              className={`${LINK} underline`}
+            >
+              @Android_user00 on X
+            </a>
+          </p>
           <p className="text-xs text-faint">
             Prices: USGS Mineral Commodity Summaries 2026 (public domain), EIA Uranium Marketing
             Annual Report 2025 (public domain) and World Bank Pink Sheet (CC BY 4.0).

@@ -4,6 +4,8 @@ A haunted periodic-table paper-trading app for elements and minerals, priced in 
 
 Built for [Kiroween](https://kiroween.devpost.com/) (Costume Contest) in Kiro, spec-first with hooks and steering.
 
+Built by Mateen Abbas ([@Android_user00](https://x.com/Android_user00) on X).
+
 The costume is a spectral alchemist's apothecary: midnight navy and potion-violet surfaces, ghostly-cyan, violet and toxic-green glows, drifting fog, bubbling potions, glowing runes and periodic-table tiles that flicker in on scroll.
 
 ## Pages

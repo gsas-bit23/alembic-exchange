@@ -90,6 +90,12 @@ describe('Disclaimer', () => {
     expect(footer.contains(screen.getByTestId('disclaimer'))).toBe(true);
     expect(screen.getByTestId('disclaimer').textContent).toBe(DISCLAIMER_TEXT);
   });
+
+  it('links the author on X from the footer', () => {
+    render(<Disclaimer />);
+    const link = screen.getByRole('link', { name: '@Android_user00 on X' });
+    expect(link.getAttribute('href')).toBe('https://x.com/Android_user00');
+  });
 });
 
 describe('SimulatedMarketLabel', () => {
