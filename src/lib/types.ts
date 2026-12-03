@@ -6,6 +6,7 @@
 export const PRICE_SOURCES = [
   'USGS Mineral Commodity Summaries 2026',
   'World Bank Pink Sheet',
+  'EIA Uranium Marketing Annual Report 2025',
 ] as const;
 export type PriceSource = (typeof PRICE_SOURCES)[number];
 export interface PriceRecord {

@@ -36,6 +36,19 @@ Every text colour is checked against the page background (`#060a1a`) and against
 
 `src/lib/credits.test.ts` recomputes these ratios from `src/app/globals.css` and fails if this table drifts.
 
+## Run locally
+
+Requires Node.js 20 or later.
+
+```bash
+git clone https://github.com/gsas-bit23/alembic-exchange
+cd alembic-exchange
+npm ci
+npm run dev
+```
+
+Open http://localhost:3000. Run the tests with `npm test`.
+
 ## Deploy
 
 The app is a fully static Next.js export (`output: 'export'` → `out/`). It runs on the Vercel free (Hobby) tier with no serverless functions, no API routes, no paid APIs and no environment variables. Price data is bundled from `src/data/prices.json`; all user state lives in `localStorage`.

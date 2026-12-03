@@ -35,6 +35,14 @@ describe('About / Credits page (Req 7.2, 7.3, 7.5)', () => {
     );
   });
 
+  it('credits the EIA as public domain with a link', () => {
+    render(<AboutPage />);
+    const main = screen.getByRole('main');
+    expect(main.textContent).toMatch(/U\.S\. Energy Information Administration/);
+    const eia = screen.getByRole('link', { name: /EIA Uranium Marketing Annual Report/ });
+    expect(eia.getAttribute('href')).toBe('https://www.eia.gov/uranium/marketing/');
+  });
+
   it('opens no external link in a new tab without noopener', () => {
     render(<AboutPage />);
     for (const a of screen.getAllByRole('link')) {

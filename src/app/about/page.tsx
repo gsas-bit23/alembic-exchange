@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import pricesData from '@/data/prices.json';
 import {
   CC_BY_4_URL,
+  EIA_URL,
   USGS_URL,
   WORLD_BANK_ATTRIBUTION,
   WORLD_BANK_URL,
@@ -34,6 +35,7 @@ export default function AboutPage() {
   const summaries = summarizeSources(records);
   const usgs = summaries.find((s) => s.source === 'USGS Mineral Commodity Summaries 2026');
   const worldBank = summaries.find((s) => s.source === 'World Bank Pink Sheet');
+  const eia = summaries.find((s) => s.source === 'EIA Uranium Marketing Annual Report 2025');
   const feePercent = (FEE_RATE * 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
 
   return (
@@ -108,6 +110,22 @@ export default function AboutPage() {
               </a>
             </p>
             {worldBank && <SourceDetails summary={worldBank} />}
+          </div>
+          <div className="flex flex-col gap-2 rounded-xl border border-line bg-elevated/50 p-4">
+            <h3 className="font-display text-lg font-semibold text-fg">
+              EIA Uranium Marketing Annual Report 2025
+            </h3>
+            <p className="text-muted">
+              The uranium reference price comes from the U.S. Energy Information Administration.
+              EIA data is in the <strong className="text-fg">public domain</strong>; no
+              attribution is legally required, but it is given here for transparency.
+            </p>
+            <p>
+              <a href={EIA_URL} className={LINK}>
+                EIA Uranium Marketing Annual Report (U.S. Energy Information Administration)
+              </a>
+            </p>
+            {eia && <SourceDetails summary={eia} />}
           </div>
         </Reveal>
 

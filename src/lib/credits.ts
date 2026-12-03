@@ -11,6 +11,8 @@ export const CC_BY_4_URL = 'https://creativecommons.org/licenses/by/4.0/';
 export const USGS_URL =
   'https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries';
 
+export const EIA_URL = 'https://www.eia.gov/uranium/marketing/';
+
 export interface SourceSummary {
   source: PriceSource;
   count: number;

@@ -46,8 +46,8 @@ export function Disclaimer() {
             real money.
           </p>
           <p className="text-xs text-faint">
-            Prices: USGS Mineral Commodity Summaries 2026 (public domain) and World Bank Pink
-            Sheet (CC BY 4.0).
+            Prices: USGS Mineral Commodity Summaries 2026 (public domain), EIA Uranium Marketing
+            Annual Report 2025 (public domain) and World Bank Pink Sheet (CC BY 4.0).
           </p>
         </div>
         {COLUMNS.map((col) => (

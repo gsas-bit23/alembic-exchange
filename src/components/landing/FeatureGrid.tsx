@@ -14,7 +14,7 @@ const FEATURES = [
     icon: Database,
     tone: 'text-accent',
     title: 'Real reference prices',
-    body: `${LANDING_FACTS.tradableCount} commodities priced per kilogram from USGS (public domain) and the World Bank Pink Sheet (CC BY 4.0).`,
+    body: `${LANDING_FACTS.tradableCount} commodities priced per kilogram from USGS and EIA (public domain) and the World Bank Pink Sheet (CC BY 4.0).`,
   },
   {
     icon: Activity,

@@ -35,7 +35,7 @@ export const FAQ = [
   },
   {
     q: 'Where do the prices come from?',
-    a: 'Every tradable vial starts from a real reference price per kilogram, taken from the USGS Mineral Commodity Summaries 2026 (public domain) and the World Bank Pink Sheet (CC BY 4.0). The About page lists every source and as-of date.',
+    a: 'Every tradable vial starts from a real reference price per kilogram, taken from the USGS Mineral Commodity Summaries 2026 (public domain), the EIA Uranium Marketing Annual Report 2025 (public domain) and the World Bank Pink Sheet (CC BY 4.0). The About page lists every source and as-of date.',
   },
   {
     q: 'Why do prices move while I watch?',
